@@ -10,6 +10,7 @@ import {
   getDevShare,
 } from "./scripts/share-dev-store.ts"
 import { seedDevApi } from "./scripts/seed-dev-api.ts"
+import { handleCharts } from "./functions/_lib/charts.ts"
 import {
   htmlForShare,
   renderShareMissingHtml,
@@ -54,6 +55,44 @@ function youtubeSimilarDevApi(env: {
           res.end(
             JSON.stringify({
               error: "Internal discovery error",
+              code: "upstream",
+            }),
+          )
+        }
+      })
+    },
+  }
+}
+
+/** Dev-only /api/charts so the Best right now rail works without wrangler. */
+function chartsDevApi(env: { X_BEARER_TOKEN?: string }): Plugin {
+  return {
+    name: "charts-dev-api",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url || req.method !== "GET") {
+          next()
+          return
+        }
+        if (req.url.split("?")[0] !== "/api/charts") {
+          next()
+          return
+        }
+        try {
+          const result = await handleCharts(env)
+          res.statusCode = result.status
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          if (result.cacheControl) {
+            res.setHeader("Cache-Control", result.cacheControl)
+          }
+          res.end(JSON.stringify(result.body))
+        } catch (err) {
+          console.error("[charts-dev-api]", err)
+          res.statusCode = 500
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          res.end(
+            JSON.stringify({
+              error: "Charts are unavailable right now.",
               code: "upstream",
             }),
           )
@@ -164,6 +203,9 @@ export default defineConfig(({ mode }) => {
       youtubeSimilarDevApi({
         YOUTUBE_API_KEY: env.YOUTUBE_API_KEY,
         YOUTUBE_DISCOVERY_ENABLED: env.YOUTUBE_DISCOVERY_ENABLED,
+      }),
+      chartsDevApi({
+        X_BEARER_TOKEN: env.X_BEARER_TOKEN,
       }),
       shareDevApi(),
       seedDevApi({

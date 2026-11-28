@@ -20,6 +20,7 @@ Portfolio + DJ Vault by [Jason Reis](https://jasonreis.dev).
 | **Voting** | Reddit-style up/down scores for set ranking |
 | **Discovery** | Search + genre chips + **similar tracks** (genre/era/notes) |
 | **Similar** | In-vault rank + **YouTube discovery** (Data API via CF Function); one-click add |
+| **Best right now** | Apple Music + Deezer rock/metal/alternative charts. 30s preview, or Play to add the YouTube video. Optional X posts that already link a video |
 | **Playback** | YouTube embed + reorderable queue + continuous multi-track playlist |
 | **Set Mode** | Fullscreen live-set view — big now-playing, up-next, score badges (`f`) |
 | **Playlists** | Named sets saved from the queue; play / share / update / rename |
@@ -80,7 +81,7 @@ functions/      # Cloudflare Pages Functions (YouTube similar, short shares)
 - **State:** one Zustand store with `persist` (`dj-vault-v1`)
 - **Base path:** Vite `base: '/djvault/'` for `https://jasonreis.dev/djvault`
 - **Media:** YouTube iframe for playback; optional **YouTube Data API** key (server-side only) for Similar → “New on YouTube” and search-to-add
-- **API:** Cloudflare Pages Functions `GET /api/youtube/similar` (discovery) and `GET /api/youtube/search` (add-track search) proxy the Data API; both share secret `YOUTUBE_API_KEY` and the same quota circuit breaker
+- **API:** Cloudflare Pages Functions `GET /api/youtube/similar` (discovery) and `GET /api/youtube/search` (add-track search) proxy the Data API; both share secret `YOUTUBE_API_KEY` and the same quota circuit breaker. `GET /api/charts` merges Apple Music and Deezer genre charts (no key). Optional `X_BEARER_TOKEN` mixes in recent rock/metal posts that link a YouTube video.
 - **Sharing:** compact Base64URL payload in the URL hash (`#share=…`), or short ids (`#s=…`) stored in Cloudflare KV (`SHARES` binding)
 - **Guest sets:** shared links load into ephemeral `guestTracks` and start playback without mutating the library until the user imports
 
@@ -181,6 +182,14 @@ The password in the dialog must match `SEED_ADMIN_SECRET`. It is never stored in
 | Kill switch | Set **`YOUTUBE_DISCOVERY_ENABLED=false`** (CF env or `.env.local`) to hard-disable all Data API calls without removing the key |
 
 Each Similar open or add-track search costs one `Search.list` (~100 units). Free tier is **10,000 units/day ≈ 100 calls/day combined**. Prefer the kill switch if you want discovery/search off permanently; the breaker handles “ran out today.”
+
+### 2d. Best right now (`/api/charts`)
+
+The library rail calls Apple Music RSS and Deezer’s genre charts (rock, metal, alternative). No key. **Preview** plays the store’s 30-second clip. **Play** adds the song and starts the YouTube embed. A song already in the vault just plays.
+
+Optional: set **`X_BEARER_TOKEN`** (X API v2 app bearer) on Pages and in `.env.local`. Recent rock/metal/grunge/punk posts that link a YouTube video are mixed into the same list. Without the token, charts still load.
+
+Full tracks are not downloaded or rehosted. Playback is the preview URL or the YouTube embed.
 
 ### 3. Attach jasonreis.dev
 

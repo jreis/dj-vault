@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Header } from "./components/Header"
 import { FilterBar } from "./components/FilterBar"
+import { ChartsPanel } from "./components/ChartsPanel"
 import { ArtistExperiencePanel } from "./components/ArtistExperience"
 import { YoutubeSearchPanel } from "./components/YoutubeSearchPanel"
 import { TrackTable } from "./components/TrackTable"
@@ -244,6 +245,7 @@ export default function App() {
             <div className="mb-3">
               <FilterBar scope={showingSet ? readingAll : null} />
             </div>
+            {!artistExperience && !reading && <ChartsPanel />}
             {reading && !artistExperience ? (
               <PlaylistSet playlist={reading} />
             ) : (
