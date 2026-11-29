@@ -55,7 +55,7 @@ export function Header({
             </svg>
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold tracking-tight text-vault-text sm:text-xl">
+            <h1 className="song-title truncate text-lg text-vault-text sm:text-[1.65rem]">
               {experience ? (
                 <span className="text-vault-amber">{experience.name}</span>
               ) : (

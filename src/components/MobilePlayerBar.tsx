@@ -39,7 +39,7 @@ export function MobilePlayerBar() {
           className="flex min-w-0 flex-1 flex-col items-start justify-center px-2 text-left"
           aria-label={`Show player: ${track.title} by ${track.artist}`}
         >
-          <span className="w-full truncate text-sm font-semibold">
+          <span className="song-title w-full truncate text-base">
             {track.title}
           </span>
           <span className="w-full truncate text-xs text-vault-muted">

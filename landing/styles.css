@@ -10,7 +10,8 @@
   --blue: #38bdf8;
   --radius: 14px;
   --max: 720px;
-  --font: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -32,6 +33,24 @@ body {
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    42rem 28rem at 100% -8%,
+    color-mix(in srgb, var(--amber) 18%, transparent),
+    transparent 62%
+  );
+}
+
+::selection {
+  background: color-mix(in srgb, var(--amber) 38%, transparent);
+  color: var(--text);
 }
 
 .grain {
@@ -214,10 +233,11 @@ main,
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 8vw, 3.75rem);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: clamp(3.4rem, 10vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 400;
 }
 
 .accent {
@@ -289,7 +309,9 @@ main,
 
 .section-head h2 {
   margin: 0;
-  font-size: 1.35rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.85rem;
   letter-spacing: -0.02em;
 }
 
@@ -442,6 +464,20 @@ main,
 
 .site-footer a:hover {
   color: var(--amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 480px) {

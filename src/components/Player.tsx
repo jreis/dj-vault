@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { formatClock } from "../lib/clock"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { findPlayableTrack, seedsForPlaylist } from "../lib/playlistPlayback"
 import { useVaultStore } from "../store/useVaultStore"
@@ -43,6 +44,8 @@ import { useToastStore } from "../store/useToastStore"
 const UNAVAILABLE_SKIP_MS = 2500
 /** Give up after the original plus this many replacement uploads fail. */
 const MAX_EMBED_TRIES = 3
+/** Ignore playhead samples briefly after a seek so the thumb does not snap back. */
+const SCRUB_LOCK_MS = 700
 
 export function Player() {
   const tracks = useVaultStore((s) => s.tracks)
@@ -67,7 +70,6 @@ export function Player() {
   const similarToId = useVaultStore((s) => s.similarToId)
   const setMode = useVaultStore((s) => s.setMode)
   const setSetMode = useVaultStore((s) => s.setSetMode)
-  const toggleSetMode = useVaultStore((s) => s.toggleSetMode)
   const replaceYoutubeId = useVaultStore((s) => s.replaceYoutubeId)
   const showToast = useToastStore((s) => s.show)
 
@@ -118,6 +120,9 @@ export function Player() {
   const [findingAlternate, setFindingAlternate] = useState(false)
   const [playerReady, setPlayerReady] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [playhead, setPlayhead] = useState({ time: 0, duration: 0 })
+  const scrubbingRef = useRef(false)
+  const scrubLockUntilRef = useRef(0)
 
   const trackId = current?.id ?? null
   const videoId = current?.youtubeId ?? null
@@ -433,6 +438,42 @@ export function Player() {
   }, [playerReady, isPlaying, trackId])
 
   useEffect(() => {
+    setPlayhead({ time: startSeconds, duration: 0 })
+    scrubbingRef.current = false
+  }, [trackId, startSeconds])
+
+  useEffect(() => {
+    if (!playerReady || !trackId) return
+    const sample = () => {
+      if (scrubbingRef.current || Date.now() < scrubLockUntilRef.current) return
+      const player = playerRef.current
+      if (!player) return
+      let time = 0
+      let duration = 0
+      try {
+        const t = player.getCurrentTime()
+        const d = player.getDuration()
+        if (Number.isFinite(t)) time = t
+        if (Number.isFinite(d) && d > 0) duration = d
+      } catch {
+        return
+      }
+      setPlayhead((prev) => {
+        if (
+          Math.abs(prev.time - time) < 0.2 &&
+          Math.abs(prev.duration - duration) < 0.2
+        ) {
+          return prev
+        }
+        return { time, duration }
+      })
+    }
+    sample()
+    const timer = window.setInterval(sample, 500)
+    return () => window.clearInterval(timer)
+  }, [playerReady, trackId])
+
+  useEffect(() => {
     if (!playerReady) return
     if (isPlaying) resumeActiveYtPlayer()
     else pauseActiveYtPlayer()
@@ -525,6 +566,35 @@ export function Player() {
     if (top.length) playSet(top)
   }
 
+  const canSeek =
+    playerReady && !unavailable && playhead.duration > startSeconds + 0.25
+  const rangeMax = canSeek ? playhead.duration : startSeconds + 1
+  const shownTime = canSeek
+    ? Math.min(Math.max(playhead.time, startSeconds), playhead.duration)
+    : startSeconds
+  const span = canSeek ? playhead.duration - startSeconds : 0
+  const playheadPct =
+    span > 0
+      ? Math.min(100, Math.max(0, ((shownTime - startSeconds) / span) * 100))
+      : 0
+  const playheadStyle = { "--playhead": `${playheadPct}%` } as CSSProperties
+
+  function commitPlayhead(raw: number) {
+    scrubbingRef.current = false
+    const max = canSeek ? playhead.duration : raw
+    const next = Math.min(Math.max(raw, startSeconds), max)
+    scrubLockUntilRef.current = Date.now() + SCRUB_LOCK_MS
+    lastTimeRef.current = next
+    setPlayhead((prev) => ({ ...prev, time: next }))
+    const player = playerRef.current
+    if (!player || !canSeek) return
+    try {
+      player.seekTo(next, true)
+    } catch {
+      /* player torn down between pointerdown and pointerup */
+    }
+  }
+
   // Single tree: set mode is CSS/layout only so the YT host never unmounts mid-track.
   return (
     <div
@@ -609,7 +679,7 @@ export function Player() {
           className={
             setMode
               ? "flex min-w-0 flex-1 flex-col gap-4"
-              : "min-w-0 overflow-hidden rounded-xl border border-vault-border bg-vault-surface shadow-lg"
+              : "deck-card min-w-0 overflow-hidden rounded-xl border border-vault-border bg-vault-surface shadow-lg"
           }
         >
           {!setMode && (
@@ -724,8 +794,8 @@ export function Player() {
                   <p
                     className={
                       setMode
-                        ? "text-2xl font-semibold tracking-tight wrap-anywhere text-white sm:text-3xl"
-                        : "font-semibold wrap-anywhere text-vault-text"
+                        ? "song-title text-3xl wrap-anywhere text-white sm:text-5xl"
+                        : "song-title text-xl wrap-anywhere text-vault-text"
                     }
                   >
                     {current.title}
@@ -781,8 +851,8 @@ export function Player() {
                     <p
                       className={
                         setMode
-                          ? "mt-2 max-w-2xl text-sm italic text-stone-500"
-                          : "mt-1 text-xs italic text-vault-muted/80"
+                          ? "song-title mt-2 max-w-2xl text-base italic text-stone-400"
+                          : "song-title mt-1 text-sm italic text-vault-muted/80"
                       }
                     >
                       {current.notes}
@@ -812,16 +882,66 @@ export function Player() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={playPrev}
-                    className={
-                      setMode
-                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-300 hover:text-white"
-                        : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs text-vault-muted hover:text-vault-text"
-                    }
-                  >
+                {!unavailable && (
+                  <div className="playhead-row">
+                    <span className="playhead-time">{formatClock(shownTime)}</span>
+                    <input
+                      type="range"
+                      className="playhead"
+                      min={startSeconds}
+                      max={rangeMax}
+                      step="0.25"
+                      value={shownTime}
+                      disabled={!canSeek}
+                      aria-label="Playhead"
+                      aria-valuemin={startSeconds}
+                      aria-valuemax={Math.floor(rangeMax)}
+                      aria-valuenow={Math.floor(shownTime)}
+                      aria-valuetext={
+                        canSeek
+                          ? `${formatClock(shownTime)} of ${formatClock(playhead.duration)}`
+                          : "Playhead not ready"
+                      }
+                      style={playheadStyle}
+                      onPointerDown={() => {
+                        scrubbingRef.current = true
+                      }}
+                      onChange={(event) => {
+                        scrubbingRef.current = true
+                        const next = Number(event.currentTarget.value)
+                        setPlayhead((prev) => ({ ...prev, time: next }))
+                      }}
+                      onPointerUp={(event) => {
+                        commitPlayhead(Number(event.currentTarget.value))
+                      }}
+                      onKeyUp={(event) => {
+                        if (
+                          event.key === "ArrowLeft" ||
+                          event.key === "ArrowRight" ||
+                          event.key === "Home" ||
+                          event.key === "End"
+                        ) {
+                          commitPlayhead(Number(event.currentTarget.value))
+                        }
+                      }}
+                      onBlur={(event) => {
+                        if (!scrubbingRef.current) return
+                        commitPlayhead(Number(event.currentTarget.value))
+                      }}
+                    />
+                    <span className="playhead-time">
+                      {canSeek ? formatClock(playhead.duration) : "–:––"}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-3">
+                <div
+                  className="deck-transport"
+                  role="group"
+                  aria-label="Playback"
+                >
+                  <button type="button" onClick={playPrev}>
                     ‹ Prev
                   </button>
                   <button
@@ -830,40 +950,17 @@ export function Player() {
                     aria-keyshortcuts="Space"
                     aria-label={isPlaying ? "Pause" : "Play"}
                     title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-                    className={
-                      isPlaying
-                        ? setMode
-                          ? "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-300 hover:text-white"
-                          : "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-vault-border bg-vault-elevated px-3 py-1.5 text-xs font-medium text-vault-text hover:border-vault-amber"
-                        : setMode
-                          ? "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-500 bg-amber-500 px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
-                          : "inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
-                    }
+                    className="deck-play"
+                    data-playing={isPlaying ? "true" : undefined}
                   >
                     {isPlaying ? "Pause" : "Play"}
-                    <kbd
-                      className={
-                        isPlaying
-                          ? setMode
-                            ? "hidden rounded border border-white/15 px-1 font-mono text-[10px] text-stone-400 sm:inline"
-                            : "hidden rounded border border-vault-border px-1 font-mono text-[10px] text-vault-muted sm:inline"
-                          : "hidden rounded border border-stone-950/25 bg-stone-950/10 px-1 font-mono text-[10px] sm:inline"
-                      }
-                    >
-                      Space
-                    </kbd>
+                    <kbd className="deck-kbd">Space</kbd>
                   </button>
-                  <button
-                    type="button"
-                    onClick={playNext}
-                    className={
-                      setMode
-                        ? "min-h-9 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/25"
-                        : "min-h-9 rounded-lg border border-vault-border bg-vault-elevated px-3 py-1.5 text-xs font-medium text-vault-amber hover:border-vault-amber"
-                    }
-                  >
+                  <button type="button" onClick={playNext}>
                     Next ›
                   </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={stop}
@@ -943,18 +1040,7 @@ export function Player() {
                       />
                     </>
                   )}
-                  <button
-                    type="button"
-                    onClick={toggleSetMode}
-                    className={
-                      setMode
-                        ? "min-h-9 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-400"
-                        : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs font-medium text-vault-muted hover:border-vault-amber hover:text-vault-amber"
-                    }
-                    title="Set mode (f)"
-                  >
-                    {setMode ? "Exit set mode" : "Set mode"}
-                  </button>
+                </div>
                 </div>
 
                 {!unavailable && (
@@ -1032,8 +1118,8 @@ export function Player() {
                 <p
                   className={
                     setMode
-                      ? "text-lg font-medium text-white"
-                      : "text-sm font-medium text-vault-text"
+                      ? "song-title text-3xl text-white"
+                      : "song-title text-2xl text-vault-text"
                   }
                 >
                   Nothing playing

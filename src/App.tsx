@@ -47,6 +47,8 @@ export default function App() {
   const filters = useVaultStore((s) => s.filters)
   const showAddForm = useVaultStore((s) => s.showAddForm)
   const setMode = useVaultStore((s) => s.setMode)
+  const isPlaying = useVaultStore((s) => s.isPlaying)
+  const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
   const loadGuestSet = useVaultStore((s) => s.loadGuestSet)
   const applyPublishedSeeds = useVaultStore((s) => s.applyPublishedSeeds)
   const setSeedPublishConfigured = useVaultStore(
@@ -163,6 +165,15 @@ export default function App() {
     applyArtistTheme(artistExperience?.theme ?? null, document.documentElement)
     return () => applyArtistTheme(null, document.documentElement)
   }, [artistExperience])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (isPlaying && nowPlayingId) root.dataset.listening = "true"
+    else delete root.dataset.listening
+    return () => {
+      delete root.dataset.listening
+    }
+  }, [isPlaying, nowPlayingId])
 
   // After load (and when filters hide the current row), keep a row
   // selected. The playing song wins over the first visible row, so the

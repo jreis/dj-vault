@@ -230,7 +230,11 @@ export function TrackTable({ tracks }: TrackTableProps) {
 
                 <div className="min-w-0 flex-1" title={songTooltip(track)}>
                   <div className="flex items-start gap-1.5">
-                    <span className="line-clamp-2 min-w-0 flex-1 font-medium wrap-anywhere text-vault-text">
+                    <span
+                      className={`line-clamp-2 min-w-0 flex-1 wrap-anywhere text-vault-text ${
+                        playing ? "song-title text-base" : "font-medium"
+                      }`}
+                    >
                       {track.title}
                     </span>
                     {playing && (
@@ -415,7 +419,11 @@ export function TrackTable({ tracks }: TrackTableProps) {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start gap-2">
-                            <span className="min-w-0 flex-1 truncate font-medium text-vault-text">
+                            <span
+                              className={`min-w-0 flex-1 truncate text-vault-text ${
+                                playing ? "song-title text-base" : "font-medium"
+                              }`}
+                            >
                               {track.title}
                             </span>
                             {playing && (
