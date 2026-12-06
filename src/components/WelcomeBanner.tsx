@@ -67,7 +67,7 @@ export function WelcomeBanner({ onOpenShortcuts }: WelcomeBannerProps) {
           <button
             type="button"
             onClick={playDemoSet}
-            className="min-h-9 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+            className="min-h-9 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
           >
             Play top 5 live set
           </button>

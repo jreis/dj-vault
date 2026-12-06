@@ -45,7 +45,7 @@ export function ArtistExperiencePanel({
             onClick={() =>
               requestYoutubeSearch(experience.name, { playBestOf: true })
             }
-            className="shrink-0 rounded-lg bg-vault-amber px-3 py-2 text-sm font-medium text-stone-950 hover:brightness-110"
+            className="shrink-0 rounded-lg bg-vault-amber px-3 py-2 text-sm font-medium text-vault-ink hover:brightness-110"
           >
             Play best of {experience.name}
           </button>

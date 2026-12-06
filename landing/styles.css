@@ -1,12 +1,13 @@
 :root {
-  --bg: #0c0a09;
-  --surface: #1c1917;
-  --elevated: #292524;
-  --border: #44403c;
-  --muted: #a8a29e;
-  --text: #fafaf9;
-  --amber: #f59e0b;
-  --amber-dim: #b45309;
+  --bg: #08080a;
+  --surface: #141418;
+  --elevated: #1e1e24;
+  --border: #3a3a44;
+  --muted: #9a9aa6;
+  --text: #f4f4f5;
+  --amber: #d7dce4;
+  --amber-dim: #8d94a3;
+  --ink: #09090b;
   --blue: #38bdf8;
   --radius: 14px;
   --max: 720px;
@@ -277,12 +278,12 @@ main,
 
 .btn-primary {
   background: var(--amber);
-  color: #1c1917;
+  color: var(--ink);
 }
 
 .btn-primary:hover {
-  background: #fbbf24;
-  color: #1c1917;
+  background: color-mix(in srgb, var(--amber) 78%, white);
+  color: var(--ink);
 }
 
 .btn-ghost {

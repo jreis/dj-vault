@@ -121,7 +121,7 @@ export function FeatureTour() {
             <button
               type="button"
               onClick={next}
-              className="shrink-0 whitespace-nowrap rounded-lg bg-vault-amber px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
+              className="shrink-0 whitespace-nowrap rounded-lg bg-vault-amber px-4 py-2 text-sm font-medium text-vault-ink hover:brightness-110"
             >
               {step === steps.length - 1 ? "Get Started" : "Next →"}
             </button>

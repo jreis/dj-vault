@@ -241,7 +241,7 @@ export function PlaylistPanel() {
               type="button"
               onClick={saveCurrent}
               disabled={librarySetCount === 0}
-              className="rounded-lg bg-vault-amber px-2.5 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-vault-amber px-2.5 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
               title="Save now-playing + queue as a named playlist"
             >
               Save queue

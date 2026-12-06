@@ -304,7 +304,7 @@ export function YoutubeSearchPanel() {
                   youtubeSearchFromEnter(typedQuery)
                 requestYoutubeSearch(query, { playBestOf })
               }}
-              className="rounded-lg bg-vault-amber px-2.5 py-1 text-xs font-medium text-stone-950 hover:bg-amber-400"
+              className="rounded-lg bg-vault-amber px-2.5 py-1 text-xs font-medium text-vault-ink hover:brightness-110"
             >
               Search YouTube
             </button>
@@ -316,7 +316,7 @@ export function YoutubeSearchPanel() {
               <button
                 type="button"
                 onClick={() => startBestOfSet(activeQuery, results)}
-                className="rounded-lg bg-vault-amber px-2.5 py-1 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                className="rounded-lg bg-vault-amber px-2.5 py-1 text-xs font-medium text-vault-ink hover:brightness-110"
               >
                 Play best of {artistLabel}
               </button>

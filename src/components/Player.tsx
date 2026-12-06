@@ -600,7 +600,7 @@ export function Player() {
     <div
       className={
         setMode
-          ? "set-mode-shell fixed inset-0 z-[100] flex flex-col overflow-hidden bg-stone-950 text-stone-50"
+          ? "set-mode-shell fixed inset-0 z-[100] flex flex-col overflow-hidden bg-zinc-950 text-zinc-50"
           : "flex flex-col gap-4"
       }
       role={setMode ? "dialog" : undefined}
@@ -617,24 +617,24 @@ export function Player() {
             alt=""
             className="h-full w-full scale-110 object-cover blur-3xl"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/40 via-stone-950/85 to-stone-950" />
+          <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/40 via-zinc-950/85 to-zinc-950" />
         </div>
       )}
 
       {setMode && (
         <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="set-mode-live inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-              <span className="set-mode-live-dot h-1.5 w-1.5 rounded-full bg-amber-400" />
+            <span className="set-mode-live inline-flex items-center gap-1.5 rounded-full border border-zinc-300/40 bg-zinc-300/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-200">
+              <span className="set-mode-live-dot h-1.5 w-1.5 rounded-full bg-zinc-200" />
               Live set
             </span>
-            <p className="truncate text-xs text-stone-400 sm:text-sm">
+            <p className="truncate text-xs text-zinc-400 sm:text-sm">
               {setSize > 0 ? (
                 <>
-                  <span className="font-mono text-amber-400">{setSize}</span> in
+                  <span className="font-mono text-zinc-200">{setSize}</span> in
                   set
                   {queueTracks.length > 0 && (
-                    <span className="text-stone-500">
+                    <span className="text-zinc-500">
                       {" "}
                       · {queueTracks.length} up next
                     </span>
@@ -646,12 +646,12 @@ export function Player() {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden text-[11px] text-stone-500 sm:inline">
-              <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-stone-300">
+            <span className="hidden text-[11px] text-zinc-500 sm:inline">
+              <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-zinc-300">
                 f
               </kbd>{" "}
               or{" "}
-              <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-stone-300">
+              <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-zinc-300">
                 Esc
               </kbd>{" "}
               exit
@@ -659,7 +659,7 @@ export function Player() {
             <button
               type="button"
               onClick={() => setSetMode(false)}
-              className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-stone-200 hover:border-amber-500/50 hover:text-amber-400"
+              className="min-h-9 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-zinc-300/50 hover:text-zinc-200"
             >
               Exit
             </button>
@@ -739,7 +739,7 @@ export function Player() {
                 )}
                 {unavailable && (
                   <div
-                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-stone-950/92 p-6 text-center backdrop-blur-sm"
+                    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-zinc-950/92 p-6 text-center backdrop-blur-sm"
                     role="alert"
                   >
                     <p className="text-sm font-semibold text-vault-red">
@@ -800,7 +800,7 @@ export function Player() {
                   >
                     {current.title}
                     {isPreview && setMode && (
-                      <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wide text-amber-400">
+                      <span className="ml-2 align-middle text-xs font-semibold uppercase tracking-wide text-zinc-200">
                         Preview
                       </span>
                     )}
@@ -808,28 +808,28 @@ export function Player() {
                   <p
                     className={
                       setMode
-                        ? "mt-1 text-base wrap-anywhere text-stone-400 sm:text-lg"
+                        ? "mt-1 text-base wrap-anywhere text-zinc-400 sm:text-lg"
                         : "text-sm wrap-anywhere text-vault-muted"
                     }
                   >
                     {current.artist}
                     {startSeconds > 0 && (
-                      <span className={setMode ? "text-stone-500" : ""}>
+                      <span className={setMode ? "text-zinc-500" : ""}>
                         {" "}
                         · from {formatStartTime(startSeconds)}
                       </span>
                     )}
                     {setMode ? (
                       <>
-                        <span className="text-stone-600"> · </span>
+                        <span className="text-zinc-600"> · </span>
                         {current.year}
-                        <span className="text-stone-600"> · </span>
-                        <span className="text-amber-400/90">{current.genre}</span>
-                        <span className="text-stone-600"> · </span>
+                        <span className="text-zinc-600"> · </span>
+                        <span className="text-zinc-200/90">{current.genre}</span>
+                        <span className="text-zinc-600"> · </span>
                         {current.era}
                         {current.bpm && (
                           <>
-                            <span className="text-stone-600"> · </span>
+                            <span className="text-zinc-600"> · </span>
                             <span className="font-mono text-sky-400">{current.bpm} BPM</span>
                           </>
                         )}
@@ -851,7 +851,7 @@ export function Player() {
                     <p
                       className={
                         setMode
-                          ? "song-title mt-2 max-w-2xl text-base italic text-stone-400"
+                          ? "song-title mt-2 max-w-2xl text-base italic text-zinc-400"
                           : "song-title mt-1 text-sm italic text-vault-muted/80"
                       }
                     >
@@ -866,7 +866,7 @@ export function Player() {
                             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                             : current.score < 0
                               ? "border-red-500/30 bg-red-500/10 text-red-400"
-                              : "border-white/10 bg-white/5 text-stone-400"
+                              : "border-white/10 bg-white/5 text-zinc-400"
                         }`}
                         title="Vote score"
                       >
@@ -966,7 +966,7 @@ export function Player() {
                     onClick={stop}
                     className={
                       setMode
-                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-400 hover:text-red-400"
+                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-400 hover:text-red-400"
                         : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs text-vault-muted hover:text-vault-red"
                     }
                   >
@@ -978,7 +978,7 @@ export function Player() {
                     rel="noreferrer"
                     className={
                       setMode
-                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-400 hover:text-sky-400"
+                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-400 hover:text-sky-400"
                         : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs text-vault-muted hover:text-vault-blue"
                     }
                   >
@@ -988,7 +988,7 @@ export function Player() {
                     track={current}
                     className={
                       setMode
-                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-300 hover:text-amber-400 disabled:opacity-40"
+                        ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-200 disabled:opacity-40"
                         : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs text-vault-muted hover:border-vault-amber hover:text-vault-amber disabled:opacity-40"
                     }
                   />
@@ -1006,8 +1006,8 @@ export function Player() {
                       }}
                       className={
                         setMode
-                          ? "min-h-9 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/25"
-                          : "min-h-9 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                          ? "min-h-9 rounded-lg border border-zinc-300/40 bg-zinc-300/15 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-300/25"
+                          : "min-h-9 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
                       }
                     >
                       Add to vault
@@ -1027,7 +1027,7 @@ export function Player() {
                               ? "min-h-9 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs text-sky-400"
                               : "min-h-9 rounded-lg border border-vault-blue bg-vault-blue/15 px-3 py-1.5 text-xs text-vault-blue"
                             : setMode
-                              ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-stone-400 hover:border-sky-500/40 hover:text-sky-400"
+                              ? "min-h-9 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-400 hover:border-sky-500/40 hover:text-sky-400"
                               : "min-h-9 rounded-lg border border-vault-border px-3 py-1.5 text-xs text-vault-muted hover:border-vault-blue hover:text-vault-blue"
                         }
                         title="Find similar tracks in vault (s)"
@@ -1047,14 +1047,14 @@ export function Player() {
                   <p
                     className={
                       setMode
-                        ? "text-[11px] text-stone-500"
+                        ? "text-[11px] text-zinc-500"
                         : "text-[11px] text-vault-muted/80"
                     }
                   >
                     <kbd
                       className={
                         setMode
-                          ? "rounded border border-white/10 px-1 font-mono text-stone-400"
+                          ? "rounded border border-white/10 px-1 font-mono text-zinc-400"
                           : "rounded border border-vault-border px-1 font-mono"
                       }
                     >
@@ -1066,11 +1066,11 @@ export function Player() {
                         <>
                           {" "}
                           · auto-advances ·{" "}
-                          <kbd className="rounded border border-white/10 px-1 font-mono text-stone-400">
+                          <kbd className="rounded border border-white/10 px-1 font-mono text-zinc-400">
                             n
                           </kbd>
                           /
-                          <kbd className="rounded border border-white/10 px-1 font-mono text-stone-400">
+                          <kbd className="rounded border border-white/10 px-1 font-mono text-zinc-400">
                             p
                           </kbd>{" "}
                           next/prev
@@ -1084,7 +1084,7 @@ export function Player() {
                   <p
                     className={
                       setMode
-                        ? "text-[11px] text-stone-500 sm:hidden"
+                        ? "text-[11px] text-zinc-500 sm:hidden"
                         : "text-[11px] text-vault-muted/80 sm:hidden"
                     }
                   >
@@ -1107,7 +1107,7 @@ export function Player() {
               <div
                 className={
                   setMode
-                    ? "flex h-16 w-16 items-center justify-center rounded-full border border-amber-500/30 text-3xl text-amber-500/50"
+                    ? "flex h-16 w-16 items-center justify-center rounded-full border border-zinc-300/30 text-3xl text-zinc-300/50"
                     : "flex h-12 w-12 items-center justify-center rounded-full border border-vault-amber/30 text-2xl text-vault-amber/50"
                 }
                 aria-hidden
@@ -1127,14 +1127,14 @@ export function Player() {
                 <p
                   className={
                     setMode
-                      ? "mt-1 max-w-sm text-sm text-stone-400"
+                      ? "mt-1 max-w-sm text-sm text-zinc-400"
                       : "max-w-[16rem] text-xs leading-relaxed text-vault-muted/80"
                   }
                 >
                   {setMode ? (
                     <>
                       Start a multi-track set from the vault, or press{" "}
-                      <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-stone-300">
+                      <kbd className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-zinc-300">
                         Space
                       </kbd>{" "}
                       to play and pause.
@@ -1162,8 +1162,8 @@ export function Player() {
                     onClick={() => playSet(queueTracks.map((t) => t.id))}
                     className={
                       setMode
-                        ? "rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
-                        : "rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                        ? "rounded-lg bg-zinc-200 px-4 py-2 text-sm font-medium text-zinc-950 hover:brightness-110"
+                        : "rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
                     }
                   >
                     Play queue ({queueTracks.length})
@@ -1174,8 +1174,8 @@ export function Player() {
                     onClick={startTopSet}
                     className={
                       setMode
-                        ? "rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
-                        : "rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                        ? "rounded-lg bg-zinc-200 px-4 py-2 text-sm font-medium text-zinc-950 hover:brightness-110"
+                        : "rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
                     }
                   >
                     Play top 5 by score
@@ -1185,7 +1185,7 @@ export function Player() {
                   <button
                     type="button"
                     onClick={() => setSetMode(false)}
-                    className="rounded-lg border border-white/15 px-4 py-2 text-sm text-stone-300 hover:border-amber-500/50 hover:text-amber-400"
+                    className="rounded-lg border border-white/15 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300/50 hover:text-zinc-200"
                   >
                     Back to vault
                   </button>
@@ -1214,7 +1214,7 @@ export function Player() {
           <div
             className={
               setMode
-                ? "overflow-hidden rounded-xl border border-white/10 bg-stone-900/80 shadow-xl backdrop-blur-md"
+                ? "overflow-hidden rounded-xl border border-white/10 bg-zinc-900/80 shadow-xl backdrop-blur-md"
                 : "contents"
             }
           >
@@ -1228,7 +1228,7 @@ export function Player() {
               <h2
                 className={
                   setMode
-                    ? "text-xs font-semibold uppercase tracking-wide text-stone-400"
+                    ? "text-xs font-semibold uppercase tracking-wide text-zinc-400"
                     : "text-xs font-semibold uppercase tracking-wide text-vault-muted"
                 }
               >
@@ -1236,7 +1236,7 @@ export function Player() {
                 <span
                   className={
                     setMode
-                      ? "font-mono text-amber-400"
+                      ? "font-mono text-zinc-200"
                       : "font-mono text-vault-amber"
                   }
                 >
@@ -1259,7 +1259,7 @@ export function Player() {
                     onClick={clearQueue}
                     className={
                       setMode
-                        ? "text-xs text-stone-500 hover:text-red-400"
+                        ? "text-xs text-zinc-500 hover:text-red-400"
                         : "text-xs text-vault-muted hover:text-vault-red"
                     }
                   >
@@ -1273,14 +1273,14 @@ export function Player() {
               <p
                 className={
                   setMode
-                    ? "px-4 py-8 text-center text-xs leading-relaxed text-stone-500"
+                    ? "px-4 py-8 text-center text-xs leading-relaxed text-zinc-500"
                     : "px-4 py-6 text-center text-xs text-vault-muted"
                 }
               >
                 {setMode ? (
                   <>
                     Queue is empty. Exit set mode and hit{" "}
-                    <kbd className="rounded border border-white/10 px-1 font-mono text-stone-400">
+                    <kbd className="rounded border border-white/10 px-1 font-mono text-zinc-400">
                       q
                     </kbd>{" "}
                     on tracks to build the set.
@@ -1303,7 +1303,7 @@ export function Player() {
                     key={t.id}
                     className="flex items-center gap-3 px-3 py-2.5 transition hover:bg-white/5"
                   >
-                    <span className="w-5 shrink-0 font-mono text-xs text-stone-600">
+                    <span className="w-5 shrink-0 font-mono text-xs text-zinc-600">
                       {i + 1}
                     </span>
                     <img
@@ -1318,12 +1318,12 @@ export function Player() {
                       className="min-w-0 flex-1 text-left"
                       title={`${t.title} — ${t.artist}`}
                     >
-                      <span className="block truncate text-sm font-medium text-stone-100">
+                      <span className="block truncate text-sm font-medium text-zinc-100">
                         {t.title}
                       </span>
-                      <span className="block truncate text-xs text-stone-500">
+                      <span className="block truncate text-xs text-zinc-500">
                         {t.artist}
-                        <span className="text-stone-700"> · </span>
+                        <span className="text-zinc-700"> · </span>
                         {t.genre}
                       </span>
                     </button>
@@ -1333,7 +1333,7 @@ export function Player() {
                           ? "text-emerald-400"
                           : t.score < 0
                             ? "text-red-400"
-                            : "text-stone-600"
+                            : "text-zinc-600"
                       }`}
                     >
                       {t.score > 0 ? `+${t.score}` : t.score}
@@ -1341,7 +1341,7 @@ export function Player() {
                     <button
                       type="button"
                       onClick={() => dequeue(t.id)}
-                      className="min-h-8 min-w-8 shrink-0 text-stone-600 hover:text-red-400"
+                      className="min-h-8 min-w-8 shrink-0 text-zinc-600 hover:text-red-400"
                       aria-label={`Remove ${t.title} from queue`}
                     >
                       ✕

@@ -175,7 +175,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
               playPlaylist(playlist.id)
               showToast(`Playing “${playlist.name}”`, "info")
             }}
-            className="rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-stone-950 disabled:opacity-40"
+            className="rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-vault-ink disabled:opacity-40"
           >
             Play set
           </button>

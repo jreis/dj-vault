@@ -208,7 +208,7 @@ export function VariantDeck({ room }: { room: Room }) {
             <button
               type="button"
               onClick={() => setSheet(null)}
-              className="mt-4 rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-black"
+              className="mt-4 rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-vault-ink"
             >
               Close
             </button>
@@ -272,7 +272,7 @@ function Chip({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3 py-1 text-xs ${
         pressed
-          ? "bg-vault-amber text-black"
+          ? "bg-vault-amber text-vault-ink"
           : "bg-vault-elevated text-vault-muted hover:text-vault-text"
       }`}
     >
@@ -290,7 +290,7 @@ function Transport({ room }: { room: Room }) {
       <button
         type="button"
         onClick={room.toggle}
-        className="rounded bg-vault-amber px-4 py-1.5 text-sm font-medium text-black"
+        className="rounded bg-vault-amber px-4 py-1.5 text-sm font-medium text-vault-ink"
       >
         {room.playing ? "Pause" : "Play"}
       </button>

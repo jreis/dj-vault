@@ -246,7 +246,7 @@ export function RadioMode() {
             type="button"
             onClick={startRadio}
             disabled={!seed}
-            className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Start Radio
           </button>

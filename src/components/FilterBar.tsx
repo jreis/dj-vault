@@ -6,6 +6,7 @@ import {
   hasActiveFilters,
   visibleSetSongs,
 } from "../lib/filterTracks"
+import { vaultSearchPlaceholder } from "../lib/searchPlaceholder"
 import {
   looksLikeArtistQuery,
   titleCaseQuery,
@@ -31,6 +32,10 @@ export function FilterBar({ scope = null }: { scope?: Track[] | null }) {
   const enqueueMany = useVaultStore((s) => s.enqueueMany)
   const playSet = useVaultStore((s) => s.playSet)
   const universe = scope ?? tracks
+  const searchPlaceholder = useMemo(
+    () => vaultSearchPlaceholder(tracks),
+    [tracks],
+  )
 
   const counts = useMemo(
     () => genreCounts(universe, { query: filters.query, era: filters.era }),
@@ -65,7 +70,7 @@ export function FilterBar({ scope = null }: { scope?: Track[] | null }) {
               <input
                 id="vault-search"
                 type="search"
-                placeholder="Elvis, Coltrane, Metallica…"
+                placeholder={searchPlaceholder}
                 value={filters.query}
                 onChange={(e) => setFilters({ query: e.target.value })}
                 onKeyDown={(e) => {
@@ -116,7 +121,7 @@ export function FilterBar({ scope = null }: { scope?: Track[] | null }) {
                     playBestOf: true,
                   })
                 }
-                className="shrink-0 rounded-lg bg-vault-amber px-3 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
+                className="shrink-0 rounded-lg bg-vault-amber px-3 py-2 text-sm font-medium text-vault-ink hover:brightness-110"
                 title={`Add ${artistLabel}'s most popular songs as a playlist and play them`}
               >
                 Play best of {artistLabel}

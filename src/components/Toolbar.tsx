@@ -416,7 +416,7 @@ export function Toolbar({ compact = false }: { compact?: boolean }) {
               <button
                 type="button"
                 onClick={() => confirmImport("merge")}
-                className="rounded-lg bg-vault-amber px-3 py-2 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                className="rounded-lg bg-vault-amber px-3 py-2 text-xs font-medium text-vault-ink hover:brightness-110"
               >
                 Merge
               </button>
@@ -507,7 +507,7 @@ export function Toolbar({ compact = false }: { compact?: boolean }) {
               <button
                 type="submit"
                 disabled={seedBusy}
-                className="rounded-lg bg-vault-amber px-3 py-2 text-xs font-medium text-stone-950 hover:bg-amber-400 disabled:opacity-50"
+                className="rounded-lg bg-vault-amber px-3 py-2 text-xs font-medium text-vault-ink hover:brightness-110 disabled:opacity-50"
               >
                 {seedBusy ? "Publishing…" : "Publish"}
               </button>

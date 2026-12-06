@@ -53,10 +53,10 @@ export function renderShareLandingHtml(opts: {
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-      font-family: Inter, system-ui, sans-serif; background: #0c0a09; color: #e7e5e4;
+      font-family: Inter, system-ui, sans-serif; background: #08080a; color: #f4f4f5;
       text-align: center; padding: 2rem; }
-    a { color: #fbbf24; }
-    p { color: #a8a29e; }
+    a { color: #d7dce4; }
+    p { color: #9a9aa6; }
   </style>
 </head>
 <body>
@@ -97,10 +97,10 @@ export function renderShareMissingHtml(origin: string): string {
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-      font-family: Inter, system-ui, sans-serif; background: #0c0a09; color: #e7e5e4;
+      font-family: Inter, system-ui, sans-serif; background: #08080a; color: #f4f4f5;
       text-align: center; padding: 2rem; }
-    a { color: #fbbf24; }
-    p { color: #a8a29e; }
+    a { color: #d7dce4; }
+    p { color: #9a9aa6; }
   </style>
 </head>
 <body>

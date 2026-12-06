@@ -95,7 +95,7 @@ export function PlaylistStrip({
           <button
             type="submit"
             disabled={!canSave}
-            className="rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-stone-950 disabled:opacity-40"
+            className="rounded-md bg-vault-amber px-3 py-1.5 text-sm font-medium text-vault-ink disabled:opacity-40"
           >
             Save
           </button>
@@ -122,7 +122,7 @@ function Chip({
       onClick={onClick}
       className={`max-w-48 shrink-0 truncate rounded-full px-3 py-1 text-xs ${
         pressed
-          ? "bg-vault-amber font-medium text-stone-950"
+          ? "bg-vault-amber font-medium text-vault-ink"
           : "bg-vault-elevated text-vault-muted hover:text-vault-text"
       }`}
     >

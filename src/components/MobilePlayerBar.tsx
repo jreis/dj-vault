@@ -52,7 +52,7 @@ export function MobilePlayerBar() {
         <button
           type="button"
           onClick={togglePlayback}
-          className={`${btn} bg-vault-amber text-stone-950 active:bg-vault-amber-dim`}
+          className={`${btn} bg-vault-amber text-vault-ink active:bg-vault-amber-dim`}
           aria-label={isPlaying ? "Pause" : "Play"}
         >
           {isPlaying ? "⏸" : "▶"}

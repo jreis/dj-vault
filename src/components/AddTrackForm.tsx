@@ -223,7 +223,7 @@ export function AddTrackForm() {
           onClick={() => setMode("search")}
           className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
             mode === "search"
-              ? "bg-vault-amber text-stone-950"
+              ? "bg-vault-amber text-vault-ink"
               : "text-vault-muted hover:text-vault-text"
           }`}
         >
@@ -234,7 +234,7 @@ export function AddTrackForm() {
           onClick={() => setMode("manual")}
           className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
             mode === "manual"
-              ? "bg-vault-amber text-stone-950"
+              ? "bg-vault-amber text-vault-ink"
               : "text-vault-muted hover:text-vault-text"
           }`}
         >
@@ -519,7 +519,7 @@ export function AddTrackForm() {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="submit"
-          className="rounded-lg bg-vault-amber px-4 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
+          className="rounded-lg bg-vault-amber px-4 py-2 text-sm font-medium text-vault-ink hover:brightness-110"
         >
           Add to vault
         </button>

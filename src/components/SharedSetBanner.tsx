@@ -89,7 +89,7 @@ export function SharedSetBanner() {
               <button
                 type="button"
                 onClick={merge}
-                className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
               >
                 Import to library
               </button>
@@ -139,7 +139,7 @@ export function SharedSetBanner() {
               <button
                 type="button"
                 onClick={saveAsPlaylist}
-                className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-stone-950 hover:bg-amber-400"
+                className="rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
               >
                 Save
               </button>

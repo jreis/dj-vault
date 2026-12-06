@@ -114,7 +114,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setShowAddForm(!showAddForm)}
-            className="min-h-9 rounded-lg bg-vault-amber px-2.5 py-1.5 text-sm font-medium text-stone-950 transition hover:bg-amber-400 focus-visible:outline-none sm:px-3"
+            className="min-h-9 rounded-lg bg-vault-amber px-2.5 py-1.5 text-sm font-medium text-vault-ink transition hover:brightness-110 focus-visible:outline-none sm:px-3"
           >
             {showAddForm ? "Cancel" : "+ Add"}
             <span className="hidden sm:inline"> track</span>
