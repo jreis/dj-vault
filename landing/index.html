@@ -5,68 +5,78 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Jason Reis — engineer, builder, and lifelong DJ. Portfolio: Logbox, HyperForge, DJ Vault, ClaimForge, Lex Log Bridge, and experiments."
+      content="Jason Reis builds local-first tools: Logbox for small-machine observability, HyperForge for Windows, Linux, and Mac, and DJ Vault, a listening room for sets."
     />
     <meta name="theme-color" content="#08080a" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href="https://jasonreis.dev/" />
+    <meta property="og:title" content="Jason Reis" />
+    <meta
+      property="og:description"
+      content="Local-first tools: observability for a small machine, a Hyper Key for Windows, Linux, and Mac, and a listening room for building sets."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jasonreis.dev/" />
+    <meta property="og:image" content="https://jasonreis.dev/jason-reis.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Jason Reis" />
+    <meta
+      name="twitter:description"
+      content="Local-first tools: observability, a Hyper Key for Windows, Linux, and Mac, and a listening room for building sets."
+    />
     <title>Jason Reis</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
+    <a class="skip" href="#work">Skip to work</a>
 
     <header class="site-header">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true"></span>
-        <span class="logo-text">jasonreis<span class="dot">.dev</span></span>
-      </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="https://claimforge.jasonreis.dev">ClaimForge</a>
-        <a class="nav-cta" href="/djvault/">DJ Vault</a>
-      </nav>
+      <div class="site-bar">
+        <a class="logo" href="/">
+          <span class="logo-mark" aria-hidden="true"></span>
+          <span class="logo-text">jasonreis<span class="dot">.dev</span></span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="https://github.com/jreis" target="_blank" rel="noreferrer"
+            >GitHub</a
+          >
+          <a class="nav-cta" href="/djvault/">DJ Vault</a>
+        </nav>
+      </div>
     </header>
 
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Portfolio · Engineering · Music</p>
-          <h1>
-            Jason <span class="accent">Reis</span>
-          </h1>
+          <p class="eyebrow">Engineer · builder · DJ</p>
+          <h1>Jason <span class="accent">Reis</span></h1>
           <p class="lede">
-            I build systems that feel deliberate. Clean interfaces, architecture
-            that stays quiet, and tools I would actually use. The listening
-            room is where the sets live.
+            Local-first tools with a quiet interface. Observability you can run
+            on a small machine, a Hyper Key for Windows, Linux, and Mac, and a
+            listening room for building sets.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/djvault/">Open DJ Vault</a>
             <a
               class="btn btn-ghost"
-              href="https://github.com/jreis/logbox"
+              href="https://github.com/jreis"
               target="_blank"
               rel="noreferrer"
-              >Logbox</a
+              >GitHub</a
             >
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/jreis/hyperforge"
-              target="_blank"
-              rel="noreferrer"
-              >HyperForge</a
-            >
-            <a class="btn btn-ghost" href="#work">See projects</a>
           </div>
         </div>
-        <div class="hero-photo">
+        <figure class="hero-photo">
           <img
             src="/jason-reis.jpg"
             width="320"
@@ -75,285 +85,240 @@
             decoding="async"
             fetchpriority="high"
           />
-        </div>
+        </figure>
+        <ul class="lanes">
+          <li>
+            <a href="#logbox"><span>01</span> Observability</a>
+          </li>
+          <li>
+            <a href="#hyperforge"><span>02</span> Desktop</a>
+          </li>
+          <li>
+            <a href="#dj-vault"><span>03</span> Listening room</a>
+          </li>
+        </ul>
       </section>
 
       <section id="work" class="section">
         <div class="section-head">
-          <h2>Featured work</h2>
-          <p>
-            Shipped products and systems — web apps on this domain, native tools
-            on GitHub.
-          </p>
+          <h2>Selected work</h2>
+          <p>Shipped products. Open the live ones, or read the source.</p>
         </div>
 
-        <article class="project-card featured">
-          <div class="project-meta">
-            <span class="pill">New</span>
-            <span class="pill pill-muted">Observability · Loki · Grafana · Alloy</span>
-          </div>
-          <h3>
-            <a
-              href="https://github.com/jreis/logbox"
-              target="_blank"
-              rel="noreferrer"
-              >Logbox</a
-            >
-          </h3>
-          <p>
-            Self-hosted log observability for teams that can’t buy Splunk —
-            Grafana, Loki, and Alloy packaged as enableable content packs (app
-            errors, auth, nginx), with 14-day retention, a small-VPS resource
-            profile, health doctor, and a guided demo. Opinionated content plus
-            predictable cost, not a SIEM rewrite.
-          </p>
-          <ul class="feature-list">
-            <li>Content packs · enable/disable like lightweight Splunk apps</li>
-            <li>14d retention · small-host caps · doctor + backup scripts</li>
-            <li>One-command demo · LogQL dashboards + pack-scoped alerts</li>
-          </ul>
-          <div class="project-actions">
-            <a
-              class="btn btn-primary"
-              href="https://github.com/jreis/logbox"
-              target="_blank"
-              rel="noreferrer"
-              >Source ↗</a
-            >
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/jreis/logbox#quick-start"
-              target="_blank"
-              rel="noreferrer"
-              >Quick start</a
-            >
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/jreis/logbox/blob/main/docs/demo.md"
-              target="_blank"
-              rel="noreferrer"
-              >Demo guide</a
-            >
-          </div>
-        </article>
-
-        <article class="project-card featured">
-          <div class="project-meta">
-            <span class="pill">Featured</span>
-            <span class="pill pill-muted">Swift · SwiftUI · macOS</span>
-          </div>
-          <h3>
-            <a
-              href="https://github.com/jreis/hyperforge"
-              target="_blank"
-              rel="noreferrer"
-              >HyperForge</a
-            >
-          </h3>
-          <p>
-            Local-first Hyper Key companion for restricted environments —
-            Caps/Hyper automation, TouchCursor-style Space navigation, window
-            tiling, snippets, and a setup Doctor. No cloud, no telemetry; pure
-            Swift event tap + Accessibility.
-          </p>
-          <ul class="feature-list">
-            <li>F18 / 4-mod Hyper · Karabiner pack · Doctor health checks</li>
-            <li>Space-layer HJKL nav · per-app block list · hold threshold</li>
-            <li>Config export/import · optional local Ollama command bar</li>
-          </ul>
-          <div class="project-actions">
-            <a
-              class="btn btn-primary"
-              href="https://github.com/jreis/hyperforge/releases/tag/v0.3.0-beta"
-              target="_blank"
-              rel="noreferrer"
-              >Download DMG</a
-            >
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/jreis/hyperforge"
-              target="_blank"
-              rel="noreferrer"
-              >Source ↗</a
-            >
-          </div>
-        </article>
-
-        <article class="project-card featured">
-          <div class="project-meta">
-            <span class="pill">Featured</span>
-            <span class="pill pill-muted">React · Vite · TypeScript</span>
-          </div>
-          <h3>
-            <a href="/djvault/">DJ Vault</a>
-          </h3>
-          <p>
-            Curate DJ sets like a senior engineer ships systems — vote tracks,
-            filter by genre and era, queue a multi-track YouTube set, open
-            Set Mode for a live fullscreen view, export playlists, and find
-            similar songs. Local-first, keyboard-first, dark by default.
-          </p>
-          <ul class="feature-list">
-            <li>Set Mode — live fullscreen now-playing + up next</li>
-            <li>Shareable playlist links · localStorage vault</li>
-            <li>In-vault similarity + YouTube discovery</li>
-          </ul>
-          <div class="project-actions">
-            <a class="btn btn-primary" href="/djvault/">Launch app</a>
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/jreis/dj-vault"
-              target="_blank"
-              rel="noreferrer"
-              >Source ↗</a
-            >
-          </div>
-        </article>
-
-        <div class="project-grid">
-          <article class="project-card">
-            <div class="project-meta">
-              <span class="pill pill-muted">React · Workers AI · PDF</span>
+        <ol class="work-list">
+          <li class="work-item" id="logbox">
+            <span class="work-index" aria-hidden="true">01</span>
+            <div class="work-main">
+              <p class="work-kicker">
+                <span class="pill">New</span>
+                <span>Loki · Grafana · Alloy</span>
+              </p>
+              <h3>
+                <a
+                  href="https://github.com/jreis/logbox"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Logbox</a
+                >
+              </h3>
+              <p>
+                Self-hosted logs for teams that can’t buy Splunk. Grafana, Loki,
+                and Alloy as content packs — app errors, auth, nginx — with
+                14-day retention, a small-VPS profile, a health doctor, and a
+                one-command demo.
+              </p>
             </div>
-            <h3>
-              <a href="https://claimforge.jasonreis.dev">ClaimForge</a>
-            </h3>
-            <p>
-              Insurance claims intake helper — upload FNOL / ACORD-style PDFs,
-              extract key fields in the browser, flag missing required info, and
-              export a structured summary. Opt-in Workers AI for smarter extract
-              and scan OCR.
-            </p>
-            <ul class="feature-list">
-              <li>Local-first PDF.js + heuristic field mapping</li>
-              <li>Completeness scoring · Markdown / JSON export</li>
-              <li>Optional Cloudflare Workers AI extract + OCR</li>
-            </ul>
-            <div class="project-actions">
-              <a class="btn btn-primary" href="https://claimforge.jasonreis.dev"
-                >Launch app</a
-              >
+            <p class="work-links">
               <a
-                class="btn btn-ghost"
-                href="https://github.com/jreis/claimforge"
+                href="https://github.com/jreis/logbox"
                 target="_blank"
                 rel="noreferrer"
-                >Source ↗</a
-              >
-            </div>
-          </article>
-          <article class="project-card">
-            <div class="project-meta">
-              <span class="pill pill-muted">AWS · Lambda · Terraform · C#</span>
-            </div>
-            <h3>
-              <a
-                href="https://github.com/jreis/lex-log-bridge"
-                target="_blank"
-                rel="noreferrer"
-                >Lex Log Bridge</a
-              >
-            </h3>
-            <p>
-              Local C# Lambda lab — package a custom runtime, wire Firehose to a
-              Function URL, and run the path against MiniStack + Event Hubs
-              emulators. Zero cloud account required.
-            </p>
-            <ul class="feature-list">
-              <li>provided.al2023 packaging + Terraform apply loop</li>
-              <li>Firehose HTTP endpoint protocol · per-record results</li>
-              <li>Lex-shaped sample traffic · failed-record S3 backup</li>
-            </ul>
-            <div class="project-actions">
-              <a
-                class="btn btn-primary"
-                href="https://github.com/jreis/lex-log-bridge"
-                target="_blank"
-                rel="noreferrer"
-                >Source ↗</a
+                >Source <span aria-hidden="true">↗</span></a
               >
               <a
-                class="btn btn-ghost"
-                href="https://github.com/jreis/lex-log-bridge#quick-start"
+                href="https://github.com/jreis/logbox#quick-start"
                 target="_blank"
                 rel="noreferrer"
                 >Quick start</a
               >
-            </div>
-          </article>
-          <article class="project-card muted">
-            <div class="project-meta">
-              <span class="pill pill-muted">Open source</span>
-            </div>
-            <h3>
               <a
-                href="https://github.com/jreis"
+                href="https://github.com/jreis/logbox/blob/main/docs/demo.md"
                 target="_blank"
                 rel="noreferrer"
-                >GitHub</a
+                >Demo guide</a
               >
-            </h3>
-            <p>
-              Code, experiments, and portfolio repos under
-              <span class="mono">@jreis</span> — including Logbox, HyperForge,
-              DJ Vault, ClaimForge, and Lex Log Bridge.
             </p>
-          </article>
+          </li>
+
+          <li class="work-item" id="hyperforge">
+            <span class="work-index" aria-hidden="true">02</span>
+            <div class="work-main">
+              <p class="work-kicker">
+                <span>Windows · Linux · macOS</span>
+              </p>
+              <h3>
+                <a
+                  href="https://github.com/jreis/hyperforge"
+                  target="_blank"
+                  rel="noreferrer"
+                  >HyperForge</a
+                >
+              </h3>
+              <p>
+                The same Hyper Key on Windows, Linux, and Mac. Window tiling
+                and snippets share one muscle memory, including on machines
+                that can’t install whatever they want. No cloud, no telemetry.
+              </p>
+            </div>
+            <p class="work-links">
+              <a
+                href="https://github.com/jreis/hyperforge/blob/main/hyperforge-win/README.md"
+                target="_blank"
+                rel="noreferrer"
+                >Windows <span aria-hidden="true">↗</span></a
+              >
+              <a
+                href="https://github.com/jreis/hyperforge/blob/main/hyperforge-linux/README.md"
+                target="_blank"
+                rel="noreferrer"
+                >Linux <span aria-hidden="true">↗</span></a
+              >
+              <a
+                href="https://github.com/jreis/hyperforge/releases/tag/v0.3.0-beta"
+                target="_blank"
+                rel="noreferrer"
+                >Mac DMG <span aria-hidden="true">↗</span></a
+              >
+              <a
+                href="https://github.com/jreis/hyperforge"
+                target="_blank"
+                rel="noreferrer"
+                >Source</a
+              >
+            </p>
+          </li>
+
+          <li class="work-item" id="dj-vault">
+            <span class="work-index" aria-hidden="true">03</span>
+            <div class="work-main">
+              <p class="work-kicker">
+                <span class="pill">Live</span>
+                <span>React · TypeScript</span>
+              </p>
+              <h3>
+                <a href="/djvault/">DJ Vault</a>
+              </h3>
+              <p>
+                A listening room for building sets. Vote tracks, filter by genre
+                and era, queue a YouTube set, and open Set Mode when it’s time
+                to play. Local-first and keyboard-first. Share a link and it
+                starts.
+              </p>
+            </div>
+            <p class="work-links">
+              <a href="/djvault/">Open <span aria-hidden="true">↗</span></a>
+              <a
+                href="https://github.com/jreis/dj-vault"
+                target="_blank"
+                rel="noreferrer"
+                >Source</a
+              >
+            </p>
+          </li>
+        </ol>
+
+        <div class="also">
+          <p class="also-label">Also</p>
+          <ul class="also-list">
+            <li id="claimforge">
+              <div>
+                <h3>
+                  <a href="https://claimforge.jasonreis.dev">ClaimForge</a>
+                </h3>
+                <p>
+                  Claims intake in the browser. Read FNOL and ACORD-style PDFs,
+                  flag what’s missing, export a summary. Workers AI stays off
+                  until you opt in.
+                </p>
+              </div>
+              <p class="work-links">
+                <a href="https://claimforge.jasonreis.dev"
+                  >Open <span aria-hidden="true">↗</span></a
+                >
+                <a
+                  href="https://github.com/jreis/claimforge"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Source</a
+                >
+              </p>
+            </li>
+            <li id="lex-log-bridge">
+              <div>
+                <h3>
+                  <a
+                    href="https://github.com/jreis/lex-log-bridge"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Lex Log Bridge</a
+                  >
+                </h3>
+                <p>
+                  A local C# Lambda lab. Package a custom runtime, wire Firehose
+                  to a Function URL, and run it against MiniStack and Event Hubs
+                  emulators. No cloud account.
+                </p>
+              </div>
+              <p class="work-links">
+                <a
+                  href="https://github.com/jreis/lex-log-bridge"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Source <span aria-hidden="true">↗</span></a
+                >
+                <a
+                  href="https://github.com/jreis/lex-log-bridge#quick-start"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Quick start</a
+                >
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section id="about" class="section about">
+      <section id="about" class="section">
         <div class="section-head">
           <h2>About</h2>
         </div>
         <div class="about-grid">
           <p>
-            I care about craft at the edges people feel: latency, clarity,
-            keyboard flow, and systems that stay maintainable after the demo —
-            from native Hyper Key tooling and SMB-scale observability to
-            local-first web apps. Music has always been part of that; ranking a
-            setlist is the same problem as prioritizing a backlog.
+            I care about the edges people feel: latency, clarity, keyboard
+            flow, and systems that still make sense after the demo. That runs
+            from Hyper Key tooling and small-machine observability to
+            local-first web apps. Ranking a setlist and prioritizing a backlog
+            are the same kind of problem.
           </p>
           <p class="muted">
-            This site is intentionally lean: a home base, a place for
-            shipping, and room to grow without a CMS.
+            The code is on
+            <a href="https://github.com/jreis" target="_blank" rel="noreferrer"
+              >GitHub</a
+            >. The listening room is
+            <a href="/djvault/">DJ Vault</a>.
           </p>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
+      <p>Jason Reis</p>
       <p>
-        <span class="accent">jasonreis.dev</span>
-        · Built with care ·
-        <a
-          href="https://github.com/jreis/logbox"
-          target="_blank"
-          rel="noreferrer"
-          >Logbox</a
-        >
-        ·
-        <a
-          href="https://github.com/jreis/hyperforge"
-          target="_blank"
-          rel="noreferrer"
-          >HyperForge</a
-        >
-        ·
-        <a href="/djvault/">DJ Vault</a>
-        ·
-        <a href="https://claimforge.jasonreis.dev">ClaimForge</a>
-        ·
-        <a
-          href="https://github.com/jreis/lex-log-bridge"
-          target="_blank"
-          rel="noreferrer"
-          >Lex Log Bridge</a
-        >
-        ·
         <a href="https://github.com/jreis" target="_blank" rel="noreferrer"
           >GitHub</a
         >
+        <span aria-hidden="true"> · </span>
+        <a href="/djvault/">DJ Vault</a>
       </p>
     </footer>
   </body>
