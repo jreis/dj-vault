@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import {
   holdRemovedTrack,
+  playlistsInLibrary,
   retainPlaylistTracks,
   seedsForPlaylist,
   tracksForPlaylist,
@@ -189,6 +190,32 @@ describe("playlist playback after a song leaves the vault", () => {
     assert.deepEqual(
       list.map((t) => t.id),
       ["seed-73", "seed-2"],
+    )
+  })
+})
+
+describe("playlist chip row", () => {
+  it("hides a set whose songs are no longer in the library", () => {
+    const inLibrary = playlist(["seed-2"])
+    const bestOf = {
+      ...playlist(["t_walk"]),
+      id: "pl-pantera",
+      name: "Best of Pantera",
+    }
+    const mixed = {
+      ...playlist(["t_walk", "seed-2"]),
+      id: "pl-mixed",
+      name: "Mixed",
+    }
+
+    const listed = playlistsInLibrary(
+      [bestOf, inLibrary, mixed],
+      ["seed-2"],
+    )
+
+    assert.deepEqual(
+      listed.map((item) => item.name),
+      ["Tonight", "Mixed"],
     )
   })
 })

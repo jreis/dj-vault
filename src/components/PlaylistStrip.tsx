@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { playlistsInLibrary } from "../lib/playlistPlayback"
 import { useToastStore } from "../store/useToastStore"
 import { useVaultStore } from "../store/useVaultStore"
 
@@ -21,6 +22,10 @@ export function PlaylistStrip({
 
   const canSave = [nowPlayingId, ...queue].some(
     (id) => id && tracks.some((track) => track.id === id),
+  )
+  const listed = playlistsInLibrary(
+    playlists,
+    tracks.map((track) => track.id),
   )
 
   function save() {
@@ -50,7 +55,7 @@ export function PlaylistStrip({
           <Chip pressed={selectedId === null} onClick={() => onSelect(null)}>
             All
           </Chip>
-          {playlists.map((playlist) => (
+          {listed.map((playlist) => (
             <Chip
               key={playlist.id}
               pressed={selectedId === playlist.id}

@@ -30,6 +30,21 @@ export function findPlayableTrack(
   )
 }
 
+/**
+ * Sets the chip row can list.
+ * A playlist stays saved after its songs leave the vault, but the row only
+ * names a set that still has a song in the library.
+ */
+export function playlistsInLibrary<T extends { trackIds: string[] }>(
+  playlists: T[],
+  libraryIds: Iterable<string>,
+): T[] {
+  const ids = new Set(libraryIds)
+  return playlists.filter((playlist) =>
+    playlist.trackIds.some((id) => ids.has(id)),
+  )
+}
+
 /** Songs a playlist can start, in playlist order. Skips ids nobody can resolve. */
 export function tracksForPlaylist(
   trackIds: string[],

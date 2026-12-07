@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { visibleSetSongs } from "../lib/filterTracks"
 import { seedsForPlaylist, tracksForPlaylist } from "../lib/playlistPlayback"
@@ -32,6 +32,35 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   const [nameDraft, setNameDraft] = useState(playlist.name)
   const [editingDesc, setEditingDesc] = useState(false)
   const [descDraft, setDescDraft] = useState(playlist.description ?? "")
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const deleteButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    setConfirmingDelete(false)
+  }, [playlist.id])
+
+  useEffect(() => {
+    if (!confirmingDelete) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setConfirmingDelete(false)
+    }
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target
+      if (
+        target instanceof Node &&
+        deleteButtonRef.current?.contains(target)
+      ) {
+        return
+      }
+      setConfirmingDelete(false)
+    }
+    window.addEventListener("keydown", onKey)
+    window.addEventListener("pointerdown", onPointerDown)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      window.removeEventListener("pointerdown", onPointerDown)
+    }
+  }, [confirmingDelete])
 
   const filters = useVaultStore((s) => s.filters)
   const songs = tracksForPlaylist(playlist.trackIds, {
@@ -197,16 +226,23 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
                 Replace with queue
               </button>
               <button
+                ref={deleteButtonRef}
                 type="button"
                 onClick={() => {
-                  if (confirm(`Delete playlist “${playlist.name}”?`)) {
-                    deletePlaylist(playlist.id)
-                    showToast("Playlist deleted", "info")
+                  if (!confirmingDelete) {
+                    setConfirmingDelete(true)
+                    return
                   }
+                  deletePlaylist(playlist.id)
+                  showToast("Playlist deleted", "info")
                 }}
-                className="rounded-md border border-vault-border px-3 py-1.5 text-sm text-vault-muted hover:text-vault-red"
+                className={`rounded-md border px-3 py-1.5 text-sm ${
+                  confirmingDelete
+                    ? "border-vault-red text-vault-red"
+                    : "border-vault-border text-vault-muted hover:text-vault-red"
+                }`}
               >
-                Delete
+                {confirmingDelete ? "Confirm delete" : "Delete"}
               </button>
             </>
           )}
