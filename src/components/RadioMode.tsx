@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { highestVotedTrackId } from "../lib/filterTracks"
 import {
   selectPlaybackTracks,
   useVaultStore,
@@ -48,8 +47,7 @@ export function RadioMode() {
       const selected = playbackTracks.find((t) => t.id === selectedId)
       if (selected) return selected
     }
-    const topId = highestVotedTrackId(playbackTracks)
-    return playbackTracks.find((t) => t.id === topId) ?? null
+    return playbackTracks[0] ?? null
   }, [nowPlayingId, selectedId, playbackTracks])
 
   const [radioActive, setRadioActive] = useState(false)

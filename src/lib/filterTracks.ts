@@ -34,15 +34,14 @@ export function filterAndSortTracks(tracks: Track[], filters: Filters): Track[] 
     return matchesQuery(t, filters.query)
   })
 
+  if (filters.sortKey === "order") return result
+
   const dir = filters.sortDir === "asc" ? 1 : -1
   const key = filters.sortKey
 
   result = [...result].sort((a, b) => {
     let cmp = 0
     switch (key) {
-      case "score":
-        cmp = a.score - b.score
-        break
       case "year":
         cmp = a.year - b.year
         break
@@ -67,26 +66,6 @@ export function filterAndSortTracks(tracks: Track[], filters: Filters): Track[] 
   })
 
   return result
-}
-
-/**
- * Vote ranking, in the same order as the track list on the default
- * score-descending sort. Tied scores stay in that list order, so the
- * first row is the one to select.
- */
-export function rankTracksByScore(tracks: Track[]): Track[] {
-  return filterAndSortTracks(tracks, {
-    query: "",
-    genre: "All",
-    era: "All",
-    sortKey: "score",
-    sortDir: "desc",
-  })
-}
-
-/** Track id that leads the vote ranking (first row when scores tie). */
-export function highestVotedTrackId(tracks: Track[]): string | null {
-  return rankTracksByScore(tracks)[0]?.id ?? null
 }
 
 /** Genre counts for the current search + era (genre chip bar). */

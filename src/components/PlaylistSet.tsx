@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { visibleSetSongs } from "../lib/filterTracks"
+import { moveIdByOne, reorderIds } from "../lib/trackOrder"
 import { seedsForPlaylist, tracksForPlaylist } from "../lib/playlistPlayback"
+import { useListDrag, type ListGripProps, type ListRowProps } from "../hooks/useListDrag"
+import { TrackOrderControls } from "./TrackOrderControls"
 import { createShareLink } from "../lib/shareApi"
 import { useToastStore } from "../store/useToastStore"
 import { useVaultStore } from "../store/useVaultStore"
@@ -18,7 +21,6 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   const queue = useVaultStore((s) => s.queue)
   const playPlaylist = useVaultStore((s) => s.playPlaylist)
   const playSet = useVaultStore((s) => s.playSet)
-  const vote = useVaultStore((s) => s.vote)
   const select = useVaultStore((s) => s.select)
   const selectedId = useVaultStore((s) => s.selectedId)
   const renamePlaylist = useVaultStore((s) => s.renamePlaylist)
@@ -71,6 +73,11 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
     previewTrack,
   })
   const shown = visibleSetSongs(songs, filters)
+  const shownIds = shown.map((song) => song.id)
+  const { overId, gripProps, rowProps } = useListDrag((fromId, toId) => {
+    const next = reorderIds(playlist.trackIds, fromId, toId)
+    if (next !== playlist.trackIds) updatePlaylistTracks(playlist.id, next)
+  })
 
   function commitName() {
     const next = nameDraft.trim()
@@ -254,13 +261,27 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
             key={song.id}
             song={song}
             index={index}
+            count={shown.length}
             playing={song.id === nowPlayingId}
             paused={!isPlaying}
             selected={song.id === selectedId}
+            dropActive={overId === song.id}
             curated={Boolean(playlist.curated)}
+            grip={gripProps(song.id, true)}
+            row={rowProps(song.id, true)}
             onSelect={() => select(song.id)}
             onPlay={() => playFrom(song.id)}
-            onVote={(delta) => vote(song.id, delta)}
+            onMove={(direction) => {
+              const next = moveIdByOne(
+                playlist.trackIds,
+                song.id,
+                direction,
+                shownIds,
+              )
+              if (next !== playlist.trackIds) {
+                updatePlaylistTracks(playlist.id, next)
+              }
+            }}
             onRemove={() =>
               updatePlaylistTracks(
                 playlist.id,
@@ -284,24 +305,32 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
 function SetRow({
   song,
   index,
+  count,
   playing,
   paused,
   selected,
+  dropActive,
   curated,
+  grip,
+  row,
   onSelect,
   onPlay,
-  onVote,
+  onMove,
   onRemove,
 }: {
   song: Track
   index: number
+  count: number
   playing: boolean
   paused: boolean
   selected: boolean
+  dropActive: boolean
   curated: boolean
+  grip: ListGripProps
+  row: ListRowProps
   onSelect: () => void
   onPlay: () => void
-  onVote: (delta: 1 | -1) => void
+  onMove: (direction: -1 | 1) => void
   onRemove: () => void
 }) {
   return (
@@ -311,41 +340,27 @@ function SetRow({
       data-cursor={selected || undefined}
       className={`flex items-center gap-3 border-t border-vault-border py-2.5 ${
         playing ? "text-vault-amber" : ""
-      } ${selected ? "bg-vault-elevated/60" : ""}`}
+      } ${selected ? "bg-vault-elevated/60" : ""} ${
+        dropActive ? "bg-vault-amber/10" : ""
+      }`}
       onClick={onSelect}
       onDoubleClick={onPlay}
+      {...row}
     >
       <span className="w-6 text-right font-mono text-xs text-vault-muted">
         {index + 1}
       </span>
+      <TrackOrderControls
+        label={song.title}
+        index={index}
+        count={count}
+        enabled
+        grip={grip}
+        onMove={onMove}
+      />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{song.title}</p>
         <p className="truncate text-xs text-vault-muted">{song.artist}</p>
-      </div>
-      <div className="flex flex-col items-center leading-none">
-        <button
-          type="button"
-          aria-label={`Upvote ${song.title}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onVote(1)
-          }}
-          className="px-1 text-[10px] text-vault-muted hover:text-vault-green"
-        >
-          ▲
-        </button>
-        <span className="text-sm tabular-nums">{song.score}</span>
-        <button
-          type="button"
-          aria-label={`Downvote ${song.title}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onVote(-1)
-          }}
-          className="px-1 text-[10px] text-vault-muted hover:text-vault-red"
-        >
-          ▼
-        </button>
       </div>
       <button
         type="button"

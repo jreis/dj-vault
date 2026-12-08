@@ -1,10 +1,12 @@
 import { useEffect } from "react"
 import type { Track } from "../types"
 import { useVaultStore } from "../store/useVaultStore"
+import { useListDrag } from "../hooks/useListDrag"
 import { trackRowFlags } from "../lib/trackRow"
 import { youtubeThumbUrl } from "../lib/youtube"
 import { AddToPlaylistMenu } from "./AddToPlaylistMenu"
 import { ShareTrackButton } from "./ShareTrackButton"
+import { TrackOrderControls } from "./TrackOrderControls"
 
 interface TrackTableProps {
   tracks: Track[]
@@ -67,13 +69,17 @@ export function TrackTable({ tracks }: TrackTableProps) {
   const queue = useVaultStore((s) => s.queue)
   const select = useVaultStore((s) => s.select)
   const play = useVaultStore((s) => s.play)
-  const vote = useVaultStore((s) => s.vote)
+  const moveTrack = useVaultStore((s) => s.moveTrack)
+  const placeTrack = useVaultStore((s) => s.placeTrack)
+  const canReorder = useVaultStore((s) => s.filters.sortKey === "order")
   const enqueue = useVaultStore((s) => s.enqueue)
   const removeTrack = useVaultStore((s) => s.removeTrack)
   const setSimilarTo = useVaultStore((s) => s.setSimilarTo)
   const similarToId = useVaultStore((s) => s.similarToId)
   const searchQuery = useVaultStore((s) => s.filters.query)
   const libraryCount = useVaultStore((s) => s.tracks.length)
+  const visibleIds = tracks.map((track) => track.id)
+  const { overId, gripProps, rowProps } = useListDrag(placeTrack)
 
   useEffect(() => {
     if (!nowPlayingId) return
@@ -149,7 +155,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
     <>
       {/* Mobile card list */}
       <ul className="flex flex-col gap-2 md:hidden" aria-label="Track library">
-        {tracks.map((track) => {
+        {tracks.map((track, index) => {
           const { highlighted, cursor } = trackRowFlags(
             track.id,
             selectedId,
@@ -162,50 +168,27 @@ export function TrackTable({ tracks }: TrackTableProps) {
             <li
               key={track.id}
               data-track-id={track.id}
-              className={`track-row rounded-xl border border-vault-border bg-vault-surface p-3 shadow-sm transition-colors ${
-                highlighted ? "ring-1 ring-vault-amber/50" : ""
-              }`}
               data-selected={highlighted}
               data-cursor={cursor || undefined}
               aria-current={highlighted ? "true" : undefined}
               onClick={() => select(track.id)}
+              {...rowProps(track.id, canReorder)}
+              className={`track-row rounded-xl border border-vault-border bg-vault-surface p-3 shadow-sm transition-colors ${
+                highlighted ? "ring-1 ring-vault-amber/50" : ""
+              } ${overId === track.id ? "ring-1 ring-vault-amber" : ""}`}
             >
               <div className="flex min-w-0 gap-2 min-[400px]:gap-3">
-                <div className="flex shrink-0 flex-col items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      vote(track.id, 1)
-                    }}
-                    className="min-h-8 min-w-8 rounded text-vault-muted hover:bg-vault-elevated hover:text-vault-green"
-                    aria-label={`Upvote ${track.title}`}
-                  >
-                    ▲
-                  </button>
-                  <span
-                    className={`font-mono text-sm font-semibold tabular-nums ${
-                      track.score > 0
-                        ? "text-vault-green"
-                        : track.score < 0
-                          ? "text-vault-red"
-                          : "text-vault-muted"
-                    }`}
-                  >
-                    {track.score}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      vote(track.id, -1)
-                    }}
-                    className="min-h-8 min-w-8 rounded text-vault-muted hover:bg-vault-elevated hover:text-vault-red"
-                    aria-label={`Downvote ${track.title}`}
-                  >
-                    ▼
-                  </button>
-                </div>
+                <TrackOrderControls
+                  label={track.title}
+                  index={index}
+                  count={tracks.length}
+                  enabled={canReorder}
+                  roomy
+                  grip={gripProps(track.id, canReorder)}
+                  onMove={(direction) =>
+                    moveTrack(track.id, direction, visibleIds)
+                  }
+                />
 
                 <div
                   className="relative h-12 w-16 shrink-0 overflow-hidden rounded-md bg-vault-elevated min-[400px]:h-14 min-[400px]:w-20"
@@ -214,6 +197,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
                   <img
                     src={youtubeThumbUrl(track.youtubeId)}
                     alt=""
+                    draggable={false}
                     className="h-full w-full object-cover"
                     loading="lazy"
                   />
@@ -328,13 +312,13 @@ export function TrackTable({ tracks }: TrackTableProps) {
             <thead>
               <tr className="border-b border-vault-border bg-vault-elevated/80 text-xs uppercase tracking-wide text-vault-muted">
                 <th className="w-14 px-1 py-2.5 text-center font-medium">
-                  Vote
+                  Move
                 </th>
                 <th className="min-w-0 px-3 py-2.5 font-medium">Track</th>
               </tr>
             </thead>
             <tbody>
-              {tracks.map((track) => {
+              {tracks.map((track, index) => {
                 const { highlighted, cursor } = trackRowFlags(
                   track.id,
                   selectedId,
@@ -348,51 +332,27 @@ export function TrackTable({ tracks }: TrackTableProps) {
                   <tr
                     key={track.id}
                     data-track-id={track.id}
-                    className="group track-row border-b border-vault-border/60 transition-colors last:border-0"
+                    className={`group track-row border-b border-vault-border/60 transition-colors last:border-0 ${
+                      overId === track.id ? "bg-vault-amber/10" : ""
+                    }`}
                     data-selected={highlighted}
                     data-cursor={cursor || undefined}
                     aria-current={highlighted ? "true" : undefined}
                     onClick={() => select(track.id)}
                     onDoubleClick={() => play(track.id)}
+                    {...rowProps(track.id, canReorder)}
                   >
                     <td className="px-1 py-2 text-center align-middle">
-                      <div className="flex flex-col items-center gap-0.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            vote(track.id, 1)
-                          }}
-                          className="rounded p-0.5 text-vault-muted hover:bg-vault-elevated hover:text-vault-green"
-                          aria-label={`Upvote ${track.title}`}
-                          title="Upvote (u)"
-                        >
-                          ▲
-                        </button>
-                        <span
-                          className={`min-w-[1.5rem] font-mono text-sm font-semibold tabular-nums ${
-                            track.score > 0
-                              ? "text-vault-green"
-                              : track.score < 0
-                                ? "text-vault-red"
-                                : "text-vault-muted"
-                          }`}
-                        >
-                          {track.score}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            vote(track.id, -1)
-                          }}
-                          className="rounded p-0.5 text-vault-muted hover:bg-vault-elevated hover:text-vault-red"
-                          aria-label={`Downvote ${track.title}`}
-                          title="Downvote (d)"
-                        >
-                          ▼
-                        </button>
-                      </div>
+                      <TrackOrderControls
+                        label={track.title}
+                        index={index}
+                        count={tracks.length}
+                        enabled={canReorder}
+                        grip={gripProps(track.id, canReorder)}
+                        onMove={(direction) =>
+                          moveTrack(track.id, direction, visibleIds)
+                        }
+                      />
                     </td>
 
                     <td className="min-w-0 px-3 py-2.5 align-middle">
@@ -404,6 +364,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
                           <img
                             src={youtubeThumbUrl(track.youtubeId)}
                             alt=""
+                            draggable={false}
                             className="h-full w-full object-cover"
                             loading="lazy"
                           />

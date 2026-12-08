@@ -203,11 +203,7 @@ export function useKeyboardNav(
             selectAt(from + pageJump() * n)
             break
           }
-          if (store.selectedId) {
-            e.preventDefault()
-            takeCount()
-            store.vote(store.selectedId, -1)
-          }
+          takeCount()
           break
         }
         case "u": {
@@ -218,11 +214,7 @@ export function useKeyboardNav(
             selectAt(from - pageJump() * n)
             break
           }
-          if (store.selectedId) {
-            e.preventDefault()
-            takeCount()
-            store.vote(store.selectedId, 1)
-          }
+          takeCount()
           break
         }
         case "PageDown": {

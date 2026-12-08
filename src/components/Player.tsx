@@ -3,7 +3,6 @@ import { formatClock } from "../lib/clock"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { findPlayableTrack, seedsForPlaylist } from "../lib/playlistPlayback"
 import { useVaultStore } from "../store/useVaultStore"
-import { rankTracksByScore } from "../lib/filterTracks"
 import {
   formatStartTime,
   youtubeThumbUrl,
@@ -28,7 +27,6 @@ import {
   type WakeLockLike,
   type WakeLockSentinelLike,
 } from "../lib/playbackSession"
-import { shouldAwardListenVote } from "../lib/listenVote"
 import {
   embedDrift,
   observedEmbedVideoId,
@@ -98,8 +96,6 @@ export function Player() {
   const wiredTrackIdRef = useRef<string | null>(null)
   const playNextRef = useRef(playNext)
   playNextRef.current = playNext
-  const maxHeardRef = useRef(0)
-  const endedFromErrorRef = useRef(false)
   /** Playhead sample from the previous tick, for detecting a restart. */
   const lastTimeRef = useRef(0)
   /** True once this mount has actually played the vault video. */
@@ -181,7 +177,6 @@ export function Player() {
           sawExpected: sawExpectedRef.current,
         })
       if (drift === "stay") {
-        if (currentTime > maxHeardRef.current) maxHeardRef.current = currentTime
         lastTimeRef.current = currentTime
         return
       }
@@ -250,12 +245,10 @@ export function Player() {
     }
 
     wiredTrackIdRef.current = trackId
-    maxHeardRef.current = startSeconds
     lastTimeRef.current = startSeconds
     sawExpectedRef.current = false
     vaultDurationRef.current = 0
     advancedRef.current = false
-    endedFromErrorRef.current = false
     setUnavailable(null)
     setFindingAlternate(false)
     setPlayerReady(false)
@@ -286,7 +279,6 @@ export function Player() {
 
     const giveUp = (message: string) => {
       if (cancelled || wiredTrackIdRef.current !== trackId) return
-      endedFromErrorRef.current = true
       setFindingAlternate(false)
       setUnavailable(message)
       scheduleSkip()
@@ -355,33 +347,11 @@ export function Player() {
       onEnded: () => {
         if (cancelled || wiredTrackIdRef.current !== trackId) return
         // Stop before anything else so YouTube cannot roll a same-channel
-        // suggestion while we award the listen and advance.
+        // suggestion while we advance.
         try {
           playerRef.current?.stopVideo()
         } catch {
           // already gone
-        }
-        let duration = 0
-        try {
-          duration = playerRef.current?.getDuration() ?? 0
-        } catch {
-          duration = 0
-        }
-        if (
-          shouldAwardListenVote({
-            durationSec: duration,
-            maxHeardSec: maxHeardRef.current,
-            alreadyAwarded: useVaultStore
-              .getState()
-              .listenAwardedIds.includes(trackId),
-            downvotedThisSession: useVaultStore
-              .getState()
-              .sessionDownvotes.includes(trackId),
-            endedFromError: endedFromErrorRef.current,
-            startSeconds,
-          })
-        ) {
-          useVaultStore.getState().awardCompletedListen(trackId)
         }
         const player = playerRef.current
         if (player) followRef.current(player, "advance")
@@ -560,9 +530,7 @@ export function Player() {
   }, [unavailable, queue.length, findingAlternate, trackTitle])
 
   function startTopSet() {
-    const top = rankTracksByScore(tracks)
-      .slice(0, 5)
-      .map((t) => t.id)
+    const top = tracks.slice(0, 5).map((t) => t.id)
     if (top.length) playSet(top)
   }
 
@@ -860,19 +828,6 @@ export function Player() {
                   )}
                   {setMode && (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs ${
-                          current.score > 0
-                            ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                            : current.score < 0
-                              ? "border-red-500/30 bg-red-500/10 text-red-400"
-                              : "border-white/10 bg-white/5 text-zinc-400"
-                        }`}
-                        title="Vote score"
-                      >
-                        {current.score > 0 ? `+${current.score}` : current.score}{" "}
-                        score
-                      </span>
                       <div className="now-playing-eq" aria-hidden>
                         <i />
                         <i />
@@ -1178,7 +1133,7 @@ export function Player() {
                         : "rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
                     }
                   >
-                    Play top 5 by score
+                    Play first 5
                   </button>
                 )}
                 {setMode ? (
@@ -1327,17 +1282,6 @@ export function Player() {
                         {t.genre}
                       </span>
                     </button>
-                    <span
-                      className={`shrink-0 font-mono text-[11px] ${
-                        t.score > 0
-                          ? "text-emerald-400"
-                          : t.score < 0
-                            ? "text-red-400"
-                            : "text-zinc-600"
-                      }`}
-                    >
-                      {t.score > 0 ? `+${t.score}` : t.score}
-                    </span>
                     <button
                       type="button"
                       onClick={() => dequeue(t.id)}

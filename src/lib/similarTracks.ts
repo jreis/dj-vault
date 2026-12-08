@@ -145,14 +145,6 @@ function scorePair(seed: Track, candidate: Track): SimilarMatch | null {
     }
   }
 
-  // Slight boost for highly voted tracks (good set material)
-  if (candidate.score >= 10) {
-    score += 4
-    reasons.push("high vault score")
-  } else if (candidate.score >= 5) {
-    score += 2
-  }
-
   // Title word soft match (rare but useful for covers / live variants)
   const seedTitleWords = new Set(
     seed.title

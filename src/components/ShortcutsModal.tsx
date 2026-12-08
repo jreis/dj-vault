@@ -14,7 +14,6 @@ const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "zz", action: "Center selected track" },
   { keys: "Space", action: "Play / pause" },
   { keys: "Enter", action: "Play selected track" },
-  { keys: "u / d", action: "Upvote / downvote" },
   { keys: "q", action: "Add selected to queue" },
   { keys: "s", action: "Similar tracks (selected or playing)" },
   { keys: "n / p", action: "Next / previous track" },

@@ -1,6 +1,6 @@
 # DJ Vault
 
-**Curate DJ sets like a senior engineer ships systems** — vote, search, queue, and play YouTube tracks in a dark, keyboard-first music vault.
+**Curate DJ sets like a senior engineer ships systems** — reorder, search, queue, and play YouTube tracks in a dark, keyboard-first music vault.
 
 Live: **[jasonreis.dev](https://jasonreis.dev)** · App: **[jasonreis.dev/djvault](https://jasonreis.dev/djvault)**  
 Portfolio + DJ Vault by [Jason Reis](https://jasonreis.dev).
@@ -17,17 +17,17 @@ Portfolio + DJ Vault by [Jason Reis](https://jasonreis.dev).
 |------|----------------|
 | **Library** | 21 seed tracks (Metallica, Nirvana, Elvis, Ghost, RATM, Tool, …) |
 | **Add tracks** | Title, artist, YouTube URL/ID, genre, year (era auto-fills) |
-| **Voting** | Reddit-style up/down scores for set ranking |
+| **Order** | Drag a track, or use the arrows, to move it up and down |
 | **Discovery** | Search + genre chips + **similar tracks** (genre/era/notes) |
 | **Similar** | In-vault rank + **YouTube discovery** (Data API via CF Function); one-click add |
 | **Best right now** | Apple Music + Deezer rock/metal/alternative charts. 30s preview, or Play to add the YouTube video. Optional X posts that already link a video |
 | **Playback** | YouTube embed + reorderable queue + continuous multi-track playlist |
-| **Set Mode** | Fullscreen live-set view — big now-playing, up-next, score badges (`f`) |
+| **Set Mode** | Fullscreen live-set view — big now-playing, up-next (`f`) |
 | **Playlists** | Named sets saved from the queue; play / share / update / rename |
 | **Export** | Full library / playlist JSON, or copy a shareable URL |
 | **Share** | Open a link → set plays immediately (guest session); optional import / save as playlist |
 | **Import** | JSON merge/replace; short links via CF KV when configured |
-| **Persistence** | Track list, scores, playlists, queue → `localStorage` (`dj-vault-v1`). Saved list wins; seed catalog is only for first visit or Reset seed. |
+| **Persistence** | Track list, order, playlists, queue → `localStorage` (`dj-vault-v1`). Saved list wins; seed catalog is only for first visit or Reset seed. |
 | **UX** | Dark/light toggle, mobile card layout, keyboard-first nav |
 
 ## Quick start
@@ -56,7 +56,6 @@ npm run lint     # oxlint
 | `/` | Focus search |
 | `j` / `k` or `↓` / `↑` | Move selection |
 | `Enter` | Play selected |
-| `u` / `d` | Upvote / downvote |
 | `q` | Add selected to queue |
 | `s` | Find similar tracks (selected or now playing) |
 | `n` / `p` | Next / previous |

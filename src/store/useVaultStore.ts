@@ -23,8 +23,13 @@ import {
   songIdentity,
   uniqueSongs,
 } from "../lib/youtubeDiscover.ts"
-import { highestVotedTrackId } from "../lib/filterTracks"
 import { advancePlayback, retreatPlayback } from "../lib/playbackOrder"
+import {
+  firstTrackId,
+  legacyVoteOrder,
+  moveTracks,
+  reorderTracks,
+} from "../lib/trackOrder"
 import {
   findPlayableTrack,
   holdRemovedTrack,
@@ -136,16 +141,6 @@ interface VaultState {
    * False on load so a cued track does not autoplay.
    */
   isPlaying: boolean
-  /**
-   * Track ids that already received a listen vote this page session.
-   * Transient — not persisted.
-   */
-  listenAwardedIds: string[]
-  /**
-   * Track ids the user downvoted this page session.
-   * Transient — not persisted.
-   */
-  sessionDownvotes: string[]
   selectedId: string | null
   filters: Filters
   darkMode: boolean
@@ -202,12 +197,10 @@ interface VaultState {
   /** Promote the current preview into the library, keeping playback on it. */
   addPreviewToVault: () => Track | null
   removeTrack: (id: string) => void
-  vote: (id: string, delta: 1 | -1) => void
-  /**
-   * +1 after a real completed listen. Once per track per session.
-   * No-op if the user downvoted the track this session.
-   */
-  awardCompletedListen: (id: string) => boolean
+  /** Move a library track one step among the rows on screen. */
+  moveTrack: (id: string, direction: -1 | 1, visibleIds: string[]) => void
+  /** Drop a library track onto another row. */
+  placeTrack: (fromId: string, toId: string) => void
   updateNotes: (id: string, notes: string) => void
   /** Persist a replacement upload when the current embed cannot play. */
   replaceYoutubeId: (id: string, youtubeId: string) => void
@@ -244,7 +237,7 @@ interface VaultState {
 
   // playback
   play: (id: string) => void
-  /** Play or pause the current (or selected / highest-voted) track. */
+  /** Play or pause the current track, or the selection, or the first row. */
   togglePlayback: () => void
   stop: () => void
   enqueue: (id: string) => void
@@ -289,8 +282,24 @@ export const defaultFilters: Filters = {
   query: "",
   genre: "All",
   era: "All",
-  sortKey: "score",
-  sortDir: "desc",
+  sortKey: "order",
+  sortDir: "asc",
+}
+
+/** Starter rows in the order the old score list showed, before anyone moves them. */
+const starterTracks = legacyVoteOrder(SEED_TRACKS)
+
+function storedFilters(
+  saved: Partial<Filters> | undefined,
+  fallback: Filters,
+): Filters {
+  if (!saved) return fallback
+  const merged: Filters = { ...fallback, ...saved }
+  if ((saved.sortKey as string | undefined) === "score") {
+    merged.sortKey = "order"
+    merged.sortDir = "asc"
+  }
+  return merged
 }
 
 /** Library + guest + preview tracks for playback resolution. */
@@ -310,8 +319,6 @@ export function selectPlaybackTracks(s: {
   return [...byId.values()]
 }
 
-export { highestVotedTrackId }
-
 function currentSetIds(s: {
   nowPlayingId: string | null
   queue: string[]
@@ -326,7 +333,7 @@ function currentSetIds(s: {
 export const useVaultStore = create<VaultState>()(
   persist(
     (set, get) => ({
-      tracks: SEED_TRACKS,
+      tracks: starterTracks,
       playlists: [],
       heldTracks: [],
       guestTracks: [],
@@ -335,9 +342,7 @@ export const useVaultStore = create<VaultState>()(
       queue: [],
       nowPlayingId: null,
       isPlaying: false,
-      listenAwardedIds: [],
-      sessionDownvotes: [],
-      selectedId: highestVotedTrackId(SEED_TRACKS),
+      selectedId: firstTrackId(starterTracks),
       filters: defaultFilters,
       darkMode: true,
       showAddForm: false,
@@ -411,44 +416,18 @@ export const useVaultStore = create<VaultState>()(
         })
       },
 
-      vote: (id, delta) => {
+      moveTrack: (id, direction, visibleIds) => {
         set((s) => {
-          const sessionDownvotes =
-            delta === -1
-              ? s.sessionDownvotes.includes(id)
-                ? s.sessionDownvotes
-                : [...s.sessionDownvotes, id]
-              : s.sessionDownvotes.filter((x) => x !== id)
-          return {
-            tracks: s.tracks.map((t) =>
-              t.id === id ? { ...t, score: t.score + delta } : t,
-            ),
-            guestTracks: s.guestTracks.map((t) =>
-              t.id === id ? { ...t, score: t.score + delta } : t,
-            ),
-            sessionDownvotes,
-          }
+          const tracks = moveTracks(s.tracks, id, direction, visibleIds)
+          return tracks === s.tracks ? s : { tracks }
         })
       },
 
-      awardCompletedListen: (id) => {
-        const s = get()
-        if (s.listenAwardedIds.includes(id)) return false
-        if (s.sessionDownvotes.includes(id)) return false
-        const inVault =
-          s.tracks.some((t) => t.id === id) ||
-          s.guestTracks.some((t) => t.id === id)
-        if (!inVault) return false
-        set({
-          listenAwardedIds: [...s.listenAwardedIds, id],
-          tracks: s.tracks.map((t) =>
-            t.id === id ? { ...t, score: t.score + 1 } : t,
-          ),
-          guestTracks: s.guestTracks.map((t) =>
-            t.id === id ? { ...t, score: t.score + 1 } : t,
-          ),
+      placeTrack: (fromId, toId) => {
+        set((s) => {
+          const tracks = reorderTracks(s.tracks, fromId, toId)
+          return tracks === s.tracks ? s : { tracks }
         })
-        return true
       },
 
       updateNotes: (id, notes) => {
@@ -489,7 +468,7 @@ export const useVaultStore = create<VaultState>()(
       },
 
       resetToSeed: () => {
-        const seeds = get().publishedSeeds ?? SEED_TRACKS
+        const seeds = legacyVoteOrder(get().publishedSeeds ?? SEED_TRACKS)
         const publishedLists = get().publishedPlaylists
         const playlists =
           publishedLists && publishedLists.length > 0
@@ -505,7 +484,7 @@ export const useVaultStore = create<VaultState>()(
           queue: [],
           nowPlayingId: null,
           isPlaying: false,
-          selectedId: highestVotedTrackId(seeds),
+          selectedId: firstTrackId(seeds),
           filters: defaultFilters,
           similarToId: null,
           setMode: false,
@@ -540,6 +519,7 @@ export const useVaultStore = create<VaultState>()(
           return
         }
         const seedTracks = healTracks(catalog.tracks)
+        const adoptedTracks = legacyVoteOrder(seedTracks)
         const seedTrackIds = new Set(seedTracks.map((t) => t.id))
         const publishedPlaylists =
           catalog.playlists == null
@@ -554,7 +534,7 @@ export const useVaultStore = create<VaultState>()(
             publishedPlaylists,
           )
           const tracks = s.awaitingPublishedSeeds
-            ? seedTracks
+            ? adoptedTracks
             : healTracks(s.tracks, seedTracks)
           const keptPlaylists =
             publishedPlaylists && publishedPlaylists.length > 0
@@ -568,7 +548,7 @@ export const useVaultStore = create<VaultState>()(
               tracks,
               playlists,
               heldTracks: releaseUnheldTracks(s.heldTracks, playlists),
-              selectedId: highestVotedTrackId(seedTracks) ?? s.selectedId,
+              selectedId: firstTrackId(adoptedTracks) ?? s.selectedId,
             }
           }
           // Keep the user's library. Published videos replace a saved upload
@@ -594,7 +574,7 @@ export const useVaultStore = create<VaultState>()(
             queue: [],
             nowPlayingId: null,
             isPlaying: false,
-            selectedId: highestVotedTrackId(tracksWithBPM),
+            selectedId: firstTrackId(tracksWithBPM),
             playlists: s.playlists,
             heldTracks: retainPlaylistTracks(
               s.heldTracks,
@@ -1106,7 +1086,7 @@ export const useVaultStore = create<VaultState>()(
         const id =
           s.nowPlayingId ??
           s.selectedId ??
-          highestVotedTrackId(s.tracks)
+          firstTrackId(s.tracks)
         if (id) get().play(id)
       },
 
@@ -1303,7 +1283,7 @@ export const useVaultStore = create<VaultState>()(
       // Persist library + playlists + queue + UI prefs.
       // If localStorage has a track list, that list is the source of truth.
       // First visit (no saved tracks) uses bundled seed tracks, then saves.
-      // Playback is not restored — load starts paused on the highest-voted track.
+      // Playback is not restored — load starts paused on the first track.
       partialize: (s) => ({
         tracks: s.tracks,
         playlists: s.playlists,
@@ -1312,12 +1292,20 @@ export const useVaultStore = create<VaultState>()(
         darkMode: s.darkMode,
         filters: s.filters,
       }),
-      version: 1,
-      migrate: (persisted) => {
+      version: 2,
+      migrate: (persisted, version) => {
         if (!persisted || typeof persisted !== "object") return persisted as never
-        const saved = persisted as { tracks?: Track[] }
+        const saved = persisted as { tracks?: Track[]; filters?: Filters }
         if (!Array.isArray(saved.tracks)) return persisted as never
-        return { ...saved, tracks: healTracks(saved.tracks) }
+        let tracks = healTracks(saved.tracks)
+        let filters = saved.filters
+        if (version < 2) {
+          tracks = legacyVoteOrder(tracks)
+          if (filters && (filters.sortKey as string) === "score") {
+            filters = { ...filters, sortKey: "order", sortDir: "asc" }
+          }
+        }
+        return { ...saved, tracks, ...(filters ? { filters } : {}) }
       },
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<VaultState>
@@ -1329,9 +1317,9 @@ export const useVaultStore = create<VaultState>()(
         const heldTracks = Array.isArray(p.heldTracks)
           ? healTracks(p.heldTracks)
           : []
-        const topVoted = highestVotedTrackId(tracks)
+        const startId = firstTrackId(tracks)
         const queue = Array.isArray(p.queue)
-          ? p.queue.filter((id) => trackIds.has(id) && id !== topVoted)
+          ? p.queue.filter((id) => trackIds.has(id) && id !== startId)
           : current.queue
 
         const userPlaylists = Array.isArray(p.playlists)
@@ -1365,13 +1353,9 @@ export const useVaultStore = create<VaultState>()(
           seedPublishConfigured: false,
           nowPlayingId: null,
           isPlaying: false,
-          listenAwardedIds: [],
-          sessionDownvotes: [],
-          selectedId: topVoted,
+          selectedId: startId,
           queue,
-          filters: p.filters
-            ? { ...current.filters, ...p.filters }
-            : current.filters,
+          filters: storedFilters(p.filters, current.filters),
           darkMode:
             typeof p.darkMode === "boolean" ? p.darkMode : current.darkMode,
         }

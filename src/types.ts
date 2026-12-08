@@ -44,7 +44,14 @@ export interface Playlist {
   curated?: boolean
 }
 
-export type SortKey = "score" | "title" | "artist" | "year" | "addedAt" | "genre" | "bpm"
+export type SortKey =
+  | "order"
+  | "title"
+  | "artist"
+  | "year"
+  | "addedAt"
+  | "genre"
+  | "bpm"
 export type SortDir = "asc" | "desc"
 
 export interface Filters {

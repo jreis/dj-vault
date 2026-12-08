@@ -22,18 +22,18 @@ function track(over: Partial<Track> & Pick<Track, "id" | "title" | "score">): Tr
 
 describe("advancePlayback", () => {
   const vault = [
+    track({ id: "low", title: "Low", score: 0 }),
     track({ id: "high", title: "High", score: 4 }),
     track({ id: "mid", title: "Mid", score: 2 }),
-    track({ id: "low", title: "Low", score: 0 }),
   ]
 
   it("wraps to the top of the vault after the last vault song", () => {
     const next = advancePlayback({
       vault,
-      nowPlayingId: "low",
+      nowPlayingId: "mid",
       queue: [],
     })
-    assert.equal(next.id, "high")
+    assert.equal(next.id, "low")
     assert.deepEqual(next.queue, [])
   })
 
@@ -43,16 +43,16 @@ describe("advancePlayback", () => {
       nowPlayingId: "guest-not-in-vault",
       queue: [],
     })
-    assert.equal(next.id, "high")
+    assert.equal(next.id, "low")
   })
 
-  it("walks the vault by score before wrapping", () => {
+  it("walks the vault in list order, ignoring score", () => {
     const next = advancePlayback({
       vault,
-      nowPlayingId: "high",
+      nowPlayingId: "low",
       queue: [],
     })
-    assert.equal(next.id, "mid")
+    assert.equal(next.id, "high")
   })
 
   it("plays an explicit queue before the vault walk", () => {
@@ -77,21 +77,21 @@ describe("advancePlayback", () => {
 
 describe("retreatPlayback", () => {
   const vault = [
-    track({ id: "high", title: "High", score: 4 }),
     track({ id: "low", title: "Low", score: 0 }),
+    track({ id: "high", title: "High", score: 4 }),
   ]
 
   it("wraps to the last vault song from the top", () => {
     assert.equal(
-      retreatPlayback({ vault, nowPlayingId: "high" }),
-      "low",
+      retreatPlayback({ vault, nowPlayingId: "low" }),
+      "high",
     )
   })
 
   it("does not land on a song outside the vault when stepping back from one", () => {
     assert.equal(
       retreatPlayback({ vault, nowPlayingId: "guest-not-in-vault" }),
-      "low",
+      "high",
     )
   })
 })

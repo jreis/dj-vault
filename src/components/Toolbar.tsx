@@ -97,7 +97,7 @@ export function Toolbar({ compact = false }: { compact?: boolean }) {
     return () => window.removeEventListener("keydown", onKey, true)
   }, [pendingImport, seedDialogOpen, showSeedPublisher, seedBusy])
 
-  function exportJson(source: "library" | "queue" | "set") {
+  function exportJson(source: "library" | "queue") {
     let list = tracks
     let label = "library"
     if (source === "queue") {
@@ -110,9 +110,6 @@ export function Toolbar({ compact = false }: { compact?: boolean }) {
         queue,
       })
       label = "playlist"
-    } else if (source === "set") {
-      list = [...tracks].sort((a, b) => b.score - a.score)
-      label = "set-by-score"
     }
 
     const payload = {
@@ -318,7 +315,7 @@ export function Toolbar({ compact = false }: { compact?: boolean }) {
           onClick={() => {
             if (
               confirm(
-                `Reset vault to the ${seedCount} seed tracks? Your votes, playlists, and custom tracks will be lost.`,
+                `Reset vault to the ${seedCount} seed tracks? Your track order, playlists, and custom tracks will be lost.`,
               )
             ) {
               resetToSeed()

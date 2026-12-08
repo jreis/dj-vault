@@ -1,4 +1,3 @@
-import { rankTracksByScore } from "./filterTracks.ts"
 import type { Track } from "../types.ts"
 
 export interface AdvanceResult {
@@ -10,8 +9,8 @@ export interface AdvanceResult {
 /**
  * Next song.
  * An explicit queue plays first, including a guest or a playlist song that
- * already left the vault. With an empty queue, walk vault tracks by score
- * and wrap inside that list. Guests, previews, and starter-catalog songs
+ * already left the vault. With an empty queue, walk the vault in its
+ * current order and wrap inside that list. Guests, previews, and starter-catalog songs
  * are not in the walk, so starting over cannot land on a song that is not
  * in the vault.
  */
@@ -24,13 +23,13 @@ export function advancePlayback(input: {
     const [id, ...queue] = input.queue
     return { id: id ?? null, queue }
   }
-  const sorted = rankTracksByScore(input.vault)
-  if (sorted.length === 0) return { id: null, queue: [] }
-  if (!input.nowPlayingId) return { id: sorted[0]!.id, queue: [] }
-  const idx = sorted.findIndex((t) => t.id === input.nowPlayingId)
-  // A song outside the vault has no place in the ranking. Start over at
+  const order = input.vault
+  if (order.length === 0) return { id: null, queue: [] }
+  if (!input.nowPlayingId) return { id: order[0]!.id, queue: [] }
+  const idx = order.findIndex((t) => t.id === input.nowPlayingId)
+  // A song outside the vault has no place in the list. Start over at
   // the top of the vault instead of stepping onto whatever followed it.
-  const next = idx >= 0 ? (sorted[idx + 1] ?? sorted[0]) : sorted[0]
+  const next = idx >= 0 ? (order[idx + 1] ?? order[0]) : order[0]
   return { id: next?.id ?? null, queue: [] }
 }
 
@@ -39,12 +38,12 @@ export function retreatPlayback(input: {
   vault: Track[]
   nowPlayingId: string | null
 }): string | null {
-  const sorted = rankTracksByScore(input.vault)
-  if (sorted.length === 0) return null
-  if (!input.nowPlayingId) return sorted[0]!.id
-  const idx = sorted.findIndex((t) => t.id === input.nowPlayingId)
-  if (idx < 0) return sorted[sorted.length - 1]!.id
-  return (sorted[idx - 1] ?? sorted[sorted.length - 1])!.id
+  const order = input.vault
+  if (order.length === 0) return null
+  if (!input.nowPlayingId) return order[0]!.id
+  const idx = order.findIndex((t) => t.id === input.nowPlayingId)
+  if (idx < 0) return order[order.length - 1]!.id
+  return (order[idx - 1] ?? order[order.length - 1])!.id
 }
 
 export type EmbedDrift = "stay" | "advance" | "restore" | "recue"

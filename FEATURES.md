@@ -11,7 +11,7 @@ DJ Vault is the ultimate music discovery and curation platform for exploring roc
 - **21 Seed Tracks** - Hand-picked classics from Metallica, Nirvana, Pearl Jam, Tool, Ghost, Tesla, and more
 - **Smart BPM Detection** - Every track shows tempo (beats per minute) for mixing
 - **Visual Waveforms** - Unique waveform visualization for each track
-- **Vote System** - Reddit-style upvote/downvote to build your favorites. A track that you hear to the end (about 80% of its length) gets +1 once per visit, unless you downvoted it.
+- **Manual order** - Drag a track, or use the arrows, to move it up and down. That order is the library and the way playback walks the vault.
 - **Concert cues** - Paste a YouTube concert link with `t=` (or enter a start time) so playback jumps to that song in the set. The same video can be added more than once with different start times.
 - **Genre & Era Filtering** - Browse by Metal, Grunge, Punk, and more across 70s-20s
 
@@ -85,7 +85,6 @@ Finds related tracks based on:
 - **Favorite Eras** - See which decades you love
 - **Average BPM** - Your preferred tempo
 - **Most Collected Artists** - Top 5 artists in your vault
-- **Your Favorites** - Highest voted tracks
 
 ### ⌨️ Keyboard Power User Features
 
@@ -93,7 +92,6 @@ Finds related tracks based on:
 - `j/k` or `↓/↑` - Navigate tracks
 - `Space` - Play / pause
 - `Enter` - Play selected track
-- `u/d` - Upvote/downvote
 - `q` - Queue selected track
 - `s` - Find similar tracks
 - `n/p` - Next/previous track
@@ -167,7 +165,7 @@ Finds related tracks based on:
 1. **First Visit**: Feature tour shows you around (6 quick slides)
 2. **Explore**: Browse 21 curated tracks
 3. **Discover**: Click "Similar" on any track
-4. **Vote**: Upvote tracks you love
+4. **Order**: Move tracks up and down into the set you want
 5. **Queue**: Build a set with `q` key
 6. **Save**: Create a named playlist
 7. **Share**: Send the link to anyone

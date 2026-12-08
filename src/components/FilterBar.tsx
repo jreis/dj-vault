@@ -15,7 +15,7 @@ import {
 import { useVaultStore } from "../store/useVaultStore"
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "score", label: "Score" },
+  { value: "order", label: "Order" },
   { value: "title", label: "Title" },
   { value: "artist", label: "Artist" },
   { value: "year", label: "Year" },
@@ -169,19 +169,21 @@ export function FilterBar({ scope = null }: { scope?: Track[] | null }) {
                   </option>
                 ))}
               </select>
-              <button
-                type="button"
-                onClick={() =>
-                  setFilters({
-                    sortDir: filters.sortDir === "asc" ? "desc" : "asc",
-                  })
-                }
-                className="rounded-lg border border-vault-border bg-vault-elevated px-2.5 py-2 text-sm text-vault-muted hover:text-vault-amber"
-                title={filters.sortDir === "asc" ? "Ascending" : "Descending"}
-                aria-label={`Sort ${filters.sortDir === "asc" ? "ascending" : "descending"}`}
-              >
-                {filters.sortDir === "asc" ? "↑" : "↓"}
-              </button>
+              {filters.sortKey !== "order" && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFilters({
+                      sortDir: filters.sortDir === "asc" ? "desc" : "asc",
+                    })
+                  }
+                  className="rounded-lg border border-vault-border bg-vault-elevated px-2.5 py-2 text-sm text-vault-muted hover:text-vault-amber"
+                  title={filters.sortDir === "asc" ? "Ascending" : "Descending"}
+                  aria-label={`Sort ${filters.sortDir === "asc" ? "ascending" : "descending"}`}
+                >
+                  {filters.sortDir === "asc" ? "↑" : "↓"}
+                </button>
+              )}
             </div>
           </label>
         )}

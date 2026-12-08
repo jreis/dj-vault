@@ -15,7 +15,7 @@ export function tourSteps(seedCount: number): TourStep[] {
     {
       title: `🎵 ${seedCount} ${tracksLabel}`,
       description:
-        "Start with classics from Metallica, Nirvana, Tool, Ghost, and more. Vote tracks up/down to build your favorites.",
+        "Start with classics from Metallica, Nirvana, Tool, Ghost, and more. Drag a track, or use the arrows, to set the order.",
       icon: "🎸",
     },
     {

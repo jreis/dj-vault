@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { SEED_TRACKS } from "../data/seedTracks"
-import { rankTracksByScore } from "../lib/filterTracks"
 import { useVaultStore } from "../store/useVaultStore"
 
 const STORAGE_KEY = "dj-vault-welcome-v1"
@@ -34,9 +33,7 @@ export function WelcomeBanner({ onOpenShortcuts }: WelcomeBannerProps) {
   }
 
   function playDemoSet() {
-    const top = rankTracksByScore(tracks)
-      .slice(0, 5)
-      .map((t) => t.id)
+    const top = tracks.slice(0, 5).map((t) => t.id)
     // playSet opens Set Mode for multi-track sets automatically.
     if (top.length > 0) playSet(top)
     dismiss()
@@ -69,7 +66,7 @@ export function WelcomeBanner({ onOpenShortcuts }: WelcomeBannerProps) {
             onClick={playDemoSet}
             className="min-h-9 rounded-lg bg-vault-amber px-3 py-1.5 text-xs font-medium text-vault-ink hover:brightness-110"
           >
-            Play top 5 live set
+            Play first 5
           </button>
           <button
             type="button"

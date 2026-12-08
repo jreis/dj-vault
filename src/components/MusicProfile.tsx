@@ -49,19 +49,12 @@ export function MusicProfile({
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
 
-    // Most voted tracks
-    const topTracks = [...tracks]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
-      .filter((t) => t.score > 0)
-
     return {
       totalTracks: tracks.length,
       topGenres,
       topEras,
       avgBPM,
       topArtists,
-      topTracks,
     }
   }, [tracks])
 
@@ -174,30 +167,6 @@ export function MusicProfile({
             </div>
           </div>
 
-          {/* Top voted tracks */}
-          {profile.topTracks.length > 0 && (
-            <div>
-              <h3 className="mb-2 text-xs font-semibold text-vault-text">
-                Your Favorites (by vote)
-              </h3>
-              <div className="space-y-1">
-                {profile.topTracks.map((track) => (
-                  <div
-                    key={track.id}
-                    className="flex items-center justify-between rounded-lg bg-vault-elevated px-3 py-1.5"
-                  >
-                    <div className="min-w-0 flex-1 truncate text-xs text-vault-text">
-                      {track.title}
-                      <span className="text-vault-muted"> — {track.artist}</span>
-                    </div>
-                    <span className="ml-2 font-mono text-xs text-vault-green">
-                      +{track.score}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </div>
