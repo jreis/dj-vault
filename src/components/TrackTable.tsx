@@ -2,6 +2,9 @@ import { useEffect } from "react"
 import type { Track } from "../types"
 import { useVaultStore } from "../store/useVaultStore"
 import { useListDrag } from "../hooks/useListDrag"
+
+const grabClass =
+  "cursor-grab select-none [&_a]:cursor-pointer [&_button]:cursor-pointer"
 import { trackRowFlags } from "../lib/trackRow"
 import { youtubeThumbUrl } from "../lib/youtube"
 import { AddToPlaylistMenu } from "./AddToPlaylistMenu"
@@ -79,7 +82,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
   const searchQuery = useVaultStore((s) => s.filters.query)
   const libraryCount = useVaultStore((s) => s.tracks.length)
   const visibleIds = tracks.map((track) => track.id)
-  const { overId, gripProps, rowProps } = useListDrag(placeTrack)
+  const { rowProps, rowMotion } = useListDrag(placeTrack)
 
   useEffect(() => {
     if (!nowPlayingId) return
@@ -163,6 +166,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
           )
           const playing = track.id === nowPlayingId
           const queued = queue.includes(track.id)
+          const motion = rowMotion(track.id)
 
           return (
             <li
@@ -173,9 +177,10 @@ export function TrackTable({ tracks }: TrackTableProps) {
               aria-current={highlighted ? "true" : undefined}
               onClick={() => select(track.id)}
               {...rowProps(track.id, canReorder)}
+              style={motion.style}
               className={`track-row rounded-xl border border-vault-border bg-vault-surface p-3 shadow-sm transition-colors ${
-                highlighted ? "ring-1 ring-vault-amber/50" : ""
-              } ${overId === track.id ? "ring-1 ring-vault-amber" : ""}`}
+                highlighted && !motion.dragging ? "ring-1 ring-vault-amber/50" : ""
+              } ${canReorder ? grabClass : ""} ${motion.className}`}
             >
               <div className="flex min-w-0 gap-2 min-[400px]:gap-3">
                 <TrackOrderControls
@@ -184,7 +189,6 @@ export function TrackTable({ tracks }: TrackTableProps) {
                   count={tracks.length}
                   enabled={canReorder}
                   roomy
-                  grip={gripProps(track.id, canReorder)}
                   onMove={(direction) =>
                     moveTrack(track.id, direction, visibleIds)
                   }
@@ -327,14 +331,16 @@ export function TrackTable({ tracks }: TrackTableProps) {
                 const playing = track.id === nowPlayingId
                 const queued = queue.includes(track.id)
                 const showActions = cursor || highlighted
+                const motion = rowMotion(track.id)
 
                 return (
                   <tr
                     key={track.id}
                     data-track-id={track.id}
                     className={`group track-row border-b border-vault-border/60 transition-colors last:border-0 ${
-                      overId === track.id ? "bg-vault-amber/10" : ""
-                    }`}
+                      canReorder ? grabClass : ""
+                    } ${motion.className}`}
+                    style={motion.style}
                     data-selected={highlighted}
                     data-cursor={cursor || undefined}
                     aria-current={highlighted ? "true" : undefined}
@@ -348,7 +354,6 @@ export function TrackTable({ tracks }: TrackTableProps) {
                         index={index}
                         count={tracks.length}
                         enabled={canReorder}
-                        grip={gripProps(track.id, canReorder)}
                         onMove={(direction) =>
                           moveTrack(track.id, direction, visibleIds)
                         }

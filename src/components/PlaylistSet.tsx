@@ -3,7 +3,7 @@ import { SEED_TRACKS } from "../data/seedTracks"
 import { visibleSetSongs } from "../lib/filterTracks"
 import { moveIdByOne, reorderIds } from "../lib/trackOrder"
 import { seedsForPlaylist, tracksForPlaylist } from "../lib/playlistPlayback"
-import { useListDrag, type ListGripProps, type ListRowProps } from "../hooks/useListDrag"
+import { useListDrag, type ListRowProps, type RowMotion } from "../hooks/useListDrag"
 import { TrackOrderControls } from "./TrackOrderControls"
 import { createShareLink } from "../lib/shareApi"
 import { useToastStore } from "../store/useToastStore"
@@ -74,7 +74,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   })
   const shown = visibleSetSongs(songs, filters)
   const shownIds = shown.map((song) => song.id)
-  const { overId, gripProps, rowProps } = useListDrag((fromId, toId) => {
+  const { rowProps, rowMotion } = useListDrag((fromId, toId) => {
     const next = reorderIds(playlist.trackIds, fromId, toId)
     if (next !== playlist.trackIds) updatePlaylistTracks(playlist.id, next)
   })
@@ -265,9 +265,8 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
             playing={song.id === nowPlayingId}
             paused={!isPlaying}
             selected={song.id === selectedId}
-            dropActive={overId === song.id}
             curated={Boolean(playlist.curated)}
-            grip={gripProps(song.id, true)}
+            motion={rowMotion(song.id)}
             row={rowProps(song.id, true)}
             onSelect={() => select(song.id)}
             onPlay={() => playFrom(song.id)}
@@ -309,9 +308,8 @@ function SetRow({
   playing,
   paused,
   selected,
-  dropActive,
   curated,
-  grip,
+  motion,
   row,
   onSelect,
   onPlay,
@@ -324,9 +322,8 @@ function SetRow({
   playing: boolean
   paused: boolean
   selected: boolean
-  dropActive: boolean
   curated: boolean
-  grip: ListGripProps
+  motion: RowMotion
   row: ListRowProps
   onSelect: () => void
   onPlay: () => void
@@ -338,11 +335,10 @@ function SetRow({
       data-track-id={song.id}
       data-selected={selected || undefined}
       data-cursor={selected || undefined}
-      className={`flex items-center gap-3 border-t border-vault-border py-2.5 ${
+      className={`flex cursor-grab select-none items-center gap-3 border-t border-vault-border py-2.5 [&_a]:cursor-pointer [&_button]:cursor-pointer ${
         playing ? "text-vault-amber" : ""
-      } ${selected ? "bg-vault-elevated/60" : ""} ${
-        dropActive ? "bg-vault-amber/10" : ""
-      }`}
+      } ${selected && !motion.dragging ? "bg-vault-elevated/60" : ""} ${motion.className}`}
+      style={motion.style}
       onClick={onSelect}
       onDoubleClick={onPlay}
       {...row}
@@ -355,7 +351,6 @@ function SetRow({
         index={index}
         count={count}
         enabled
-        grip={grip}
         onMove={onMove}
       />
       <div className="min-w-0 flex-1">

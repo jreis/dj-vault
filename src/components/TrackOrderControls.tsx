@@ -1,5 +1,3 @@
-import type { ListGripProps } from "../hooks/useListDrag"
-
 export function TrackOrderControls({
   label,
   index,
@@ -7,7 +5,6 @@ export function TrackOrderControls({
   enabled,
   roomy = false,
   onMove,
-  grip,
 }: {
   label: string
   index: number
@@ -16,15 +13,14 @@ export function TrackOrderControls({
   /** Larger tap targets for the phone card list. */
   roomy?: boolean
   onMove: (direction: -1 | 1) => void
-  grip: ListGripProps
 }) {
   const locked = "Sort by Order to rearrange"
   const buttonClass = roomy
-    ? "min-h-8 min-w-8 rounded text-vault-muted hover:bg-vault-elevated hover:text-vault-text disabled:opacity-25"
-    : "rounded px-1 py-0.5 text-vault-muted hover:bg-vault-elevated hover:text-vault-text disabled:opacity-25"
+    ? "min-h-8 min-w-8 cursor-pointer rounded text-vault-muted hover:bg-vault-elevated hover:text-vault-text disabled:cursor-default disabled:opacity-25"
+    : "cursor-pointer rounded px-1 py-0.5 text-vault-muted hover:bg-vault-elevated hover:text-vault-text disabled:cursor-default disabled:opacity-25"
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center gap-0.5">
       <button
         type="button"
         disabled={!enabled || index === 0}
@@ -38,16 +34,6 @@ export function TrackOrderControls({
       >
         ▲
       </button>
-      <div
-        {...grip}
-        aria-hidden
-        title={enabled ? "Drag to move" : locked}
-        className={`select-none px-1 text-[10px] leading-none text-vault-muted ${
-          enabled ? "cursor-grab active:cursor-grabbing" : "opacity-25"
-        }`}
-      >
-        ⠿
-      </div>
       <button
         type="button"
         disabled={!enabled || index === count - 1}
