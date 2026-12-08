@@ -11,12 +11,13 @@ import {
 } from "./scripts/share-dev-store.ts"
 import { seedDevApi } from "./scripts/seed-dev-api.ts"
 import { handleCharts } from "./functions/_lib/charts.ts"
+import { handleYouTubeOEmbed } from "./functions/_lib/youtubeOembed.ts"
 import {
   htmlForShare,
   renderShareMissingHtml,
 } from "./functions/_lib/shareLanding.ts"
 
-/** Dev-only /api/youtube/similar + /api/youtube/search so local SPA can discover without wrangler. */
+/** Dev-only /api/youtube/similar, /api/youtube/search, and /api/youtube/oembed. */
 function youtubeSimilarDevApi(env: {
   YOUTUBE_API_KEY?: string
   YOUTUBE_DISCOVERY_ENABLED?: string
@@ -30,7 +31,11 @@ function youtubeSimilarDevApi(env: {
           return
         }
         const path = req.url.split("?")[0]
-        if (path !== "/api/youtube/similar" && path !== "/api/youtube/search") {
+        if (
+          path !== "/api/youtube/similar" &&
+          path !== "/api/youtube/search" &&
+          path !== "/api/youtube/oembed"
+        ) {
           next()
           return
         }
@@ -41,7 +46,9 @@ function youtubeSimilarDevApi(env: {
           const result =
             path === "/api/youtube/similar"
               ? await handleSimilarSearch(url.searchParams, env)
-              : await handleTrackSearch(url.searchParams, env)
+              : path === "/api/youtube/search"
+                ? await handleTrackSearch(url.searchParams, env)
+                : await handleYouTubeOEmbed(url.searchParams)
           res.statusCode = result.status
           res.setHeader("Content-Type", "application/json; charset=utf-8")
           if (result.cacheControl) {

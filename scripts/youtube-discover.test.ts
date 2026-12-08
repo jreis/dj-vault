@@ -86,6 +86,13 @@ describe("html entities in titles", () => {
       ),
       { artist: "Pink Floyd", title: "Wish You Were Here" },
     )
+    assert.deepEqual(
+      guessTitleArtist(
+        "Metallica: Enter Sandman (Official Music Video)",
+        "Metallica",
+      ),
+      { artist: "Metallica", title: "Enter Sandman" },
+    )
     assert.equal(
       stripTitleQuotes('"See You On The Other Side"'),
       "See You On The Other Side",

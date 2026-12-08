@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { ERAS, GENRES, type Era, type Genre } from "../types"
 import {
   formatStartTime,
@@ -7,6 +7,11 @@ import {
   youtubeThumbUrl,
 } from "../lib/youtube"
 import { eraFromYear, guessTrackMeta } from "../lib/guessTrackMeta"
+import {
+  ClipMetaError,
+  draftFromClipMeta,
+  fetchYouTubeClipMeta,
+} from "../lib/youtubeClipMeta"
 import {
   DiscoverError,
   searchYouTubeVideos,
@@ -47,6 +52,17 @@ export function AddTrackForm() {
   const [searchError, setSearchError] = useState<string | null>(null)
   const [searchErrorCode, setSearchErrorCode] = useState<string | null>(null)
   const searchSeq = useRef(0)
+  const lookupSeq = useRef(0)
+  const lookupAbort = useRef<AbortController | null>(null)
+  const lookedUpId = useRef<string | null>(null)
+  const [lookupStatus, setLookupStatus] = useState<"idle" | "loading" | "error">(
+    "idle",
+  )
+  const [lookupNote, setLookupNote] = useState<string | null>(null)
+
+  useEffect(() => {
+    return () => lookupAbort.current?.abort()
+  }, [])
 
   const parsedClip = useMemo(() => parseYouTubeClip(youtube), [youtube])
   const parsedId = parsedClip?.youtubeId ?? null
@@ -92,6 +108,50 @@ export function AddTrackForm() {
       }
       setSearchStatus("error")
     }
+  }
+
+  function onYoutubeChange(value: string) {
+    setYoutube(value)
+    const clip = parseYouTubeClip(value)
+    if (!clip) return
+    if (clip.startSeconds > 0) {
+      setStartAt(formatStartTime(clip.startSeconds))
+    }
+    if (clip.youtubeId === lookedUpId.current) return
+
+    lookedUpId.current = clip.youtubeId
+    if (clip.startSeconds <= 0) setStartAt("")
+    lookupAbort.current?.abort()
+    const ac = new AbortController()
+    lookupAbort.current = ac
+    const seq = ++lookupSeq.current
+    setLookupStatus("loading")
+    setLookupNote(null)
+    setTitle("")
+    setArtist("")
+
+    void fetchYouTubeClipMeta(clip.youtubeId, ac.signal)
+      .then((meta) => {
+        if (lookupSeq.current !== seq || ac.signal.aborted) return
+        const guessed = draftFromClipMeta(meta)
+        setTitle(guessed.title)
+        setArtist(guessed.artist)
+        setGenre(guessed.genre)
+        setYear(guessed.year)
+        setEra(guessed.era)
+        setEraManual(false)
+        setLookupStatus("idle")
+      })
+      .catch((err: unknown) => {
+        if (lookupSeq.current !== seq || ac.signal.aborted) return
+        if (lookedUpId.current === clip.youtubeId) lookedUpId.current = null
+        setLookupStatus("error")
+        setLookupNote(
+          err instanceof ClipMetaError && err.code === "not_found"
+            ? "Couldn't read that video. Type the title and artist."
+            : "Couldn't read the title from YouTube. Type it in.",
+        )
+      })
   }
 
   function selectVideo(video: DiscoverVideo) {
@@ -193,6 +253,9 @@ export function AddTrackForm() {
     setQuery("")
     setSearchResults([])
     setSearchStatus("idle")
+    lookedUpId.current = null
+    setLookupStatus("idle")
+    setLookupNote(null)
   }
 
   return (
@@ -211,8 +274,8 @@ export function AddTrackForm() {
         </button>
       </div>
       <p className="mb-3 text-xs leading-relaxed text-vault-muted">
-        Search YouTube and pick a result, or paste a link directly. Title and
-        artist stay editable so the vault stays curated. For a full concert,
+        Search YouTube and pick a result, or paste a link. A pasted link fills
+        the title and artist from the video. Both stay editable. For a full concert,
         paste a link with <span className="font-mono">t=</span> (or enter a
         start time) so playback cues that song.
       </p>
@@ -338,15 +401,16 @@ export function AddTrackForm() {
             className="rounded-lg border border-vault-border bg-vault-elevated px-3 py-2 text-sm focus:border-vault-amber focus:outline-none"
             autoComplete="off"
             spellCheck={false}
-            onChange={(e) => {
-              const v = e.target.value
-              setYoutube(v)
-              const clip = parseYouTubeClip(v)
-              if (clip && clip.startSeconds > 0) {
-                setStartAt(formatStartTime(clip.startSeconds))
-              }
-            }}
+            onChange={(e) => onYoutubeChange(e.target.value)}
           />
+          {lookupStatus === "loading" && (
+            <span className="text-[11px] text-vault-muted">
+              Reading title and artist…
+            </span>
+          )}
+          {lookupStatus === "error" && lookupNote && (
+            <span className="text-[11px] text-vault-red/90">{lookupNote}</span>
+          )}
           {youtube && !parsedId && (
             <span className="text-[11px] text-vault-red/90">
               Not a recognized YouTube link yet

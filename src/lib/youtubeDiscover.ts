@@ -414,7 +414,7 @@ export function filterNewDiscoveries(
 
 /**
  * Guess title + artist from a YouTube video title and channel name.
- * Handles "Artist - Song", "Song by Artist", otherwise uses channel as artist.
+ * Handles "Artist - Song", "Artist: Song", "Song by Artist", otherwise uses channel as artist.
  */
 export function guessTitleArtist(
   videoTitle: string,
@@ -427,7 +427,7 @@ export function guessTitleArtist(
     return { title: byMatch[1].trim(), artist: byMatch[2].trim() }
   }
 
-  const dash = cleaned.match(/^(.+?)\s+[-–—]\s+(.+)$/)
+  const dash = cleaned.match(/^(.+?)\s*[-–—:]\s+(.+)$/)
   if (dash) {
     const left = dash[1].trim()
     const right = dash[2].trim()

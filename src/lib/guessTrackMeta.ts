@@ -1,5 +1,5 @@
-import type { Era, Genre } from "../types"
-import { guessTitleArtist } from "./youtubeDiscover"
+import type { Era, Genre } from "../types.ts"
+import { guessTitleArtist } from "./youtubeDiscover.ts"
 
 export function eraFromYear(year: number): Era {
   if (year < 1960) return "50s"
