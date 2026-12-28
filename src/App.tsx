@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Header } from "./components/Header"
 import { FilterBar } from "./components/FilterBar"
 import { ChartsPanel } from "./components/ChartsPanel"
+import { EraChartsPanel } from "./components/EraChartsPanel"
 import { ArtistExperiencePanel } from "./components/ArtistExperience"
 import { YoutubeSearchPanel } from "./components/YoutubeSearchPanel"
 import { TrackTable } from "./components/TrackTable"
@@ -256,7 +257,12 @@ export default function App() {
             <div className="mb-3">
               <FilterBar scope={showingSet ? readingAll : null} />
             </div>
-            {!artistExperience && !reading && <ChartsPanel />}
+            {!artistExperience && !reading && (
+              <>
+                <ChartsPanel />
+                <EraChartsPanel />
+              </>
+            )}
             {reading && !artistExperience ? (
               <PlaylistSet playlist={reading} />
             ) : (

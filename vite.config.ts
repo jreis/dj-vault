@@ -11,6 +11,7 @@ import {
 } from "./scripts/share-dev-store.ts"
 import { seedDevApi } from "./scripts/seed-dev-api.ts"
 import { handleCharts } from "./functions/_lib/charts.ts"
+import { handleEraCharts } from "./functions/_lib/eraCharts.ts"
 import { handleYouTubeOEmbed } from "./functions/_lib/youtubeOembed.ts"
 import {
   htmlForShare,
@@ -62,6 +63,47 @@ function youtubeSimilarDevApi(env: {
           res.end(
             JSON.stringify({
               error: "Internal discovery error",
+              code: "upstream",
+            }),
+          )
+        }
+      })
+    },
+  }
+}
+
+/** Dev-only /api/era-charts so decade and scene shelves work without wrangler. */
+function eraChartsDevApi(): Plugin {
+  return {
+    name: "era-charts-dev-api",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url || req.method !== "GET") {
+          next()
+          return
+        }
+        const path = req.url.split("?")[0]
+        if (path !== "/api/era-charts") {
+          next()
+          return
+        }
+        try {
+          const host = req.headers.host ?? "localhost"
+          const shelf = new URL(req.url, `http://${host}`).searchParams.get("shelf")
+          const result = await handleEraCharts(shelf)
+          res.statusCode = result.status
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          if (result.cacheControl) {
+            res.setHeader("Cache-Control", result.cacheControl)
+          }
+          res.end(JSON.stringify(result.body))
+        } catch (err) {
+          console.error("[era-charts-dev-api]", err)
+          res.statusCode = 500
+          res.setHeader("Content-Type", "application/json; charset=utf-8")
+          res.end(
+            JSON.stringify({
+              error: "That chart is unavailable right now.",
               code: "upstream",
             }),
           )
@@ -214,6 +256,7 @@ export default defineConfig(({ mode }) => {
       chartsDevApi({
         X_BEARER_TOKEN: env.X_BEARER_TOKEN,
       }),
+      eraChartsDevApi(),
       shareDevApi(),
       seedDevApi({
         SEED_ADMIN_SECRET: env.SEED_ADMIN_SECRET,

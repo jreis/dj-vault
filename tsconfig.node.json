@@ -28,6 +28,8 @@
     "scripts/seed-catalog.test.ts",
     "scripts/youtube-search.test.ts",
     "scripts/charts.test.ts",
+    "scripts/era-charts.test.ts",
+    "functions/_lib/eraCharts.ts",
     "functions/_lib/youtubeSimilar.ts",
     "functions/_lib/charts.ts",
     "functions/_lib/seedCatalog.ts"
