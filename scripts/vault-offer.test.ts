@@ -1,6 +1,10 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { becauseLine, offerFromVault } from "../src/lib/vaultOffer.ts"
+import {
+  becauseLine,
+  offerFromVault,
+  suggestionsFromVault,
+} from "../src/lib/vaultOffer.ts"
 
 function songs(artist: string, count: number): { artist: string }[] {
   return Array.from({ length: count }, () => ({ artist }))
@@ -53,6 +57,21 @@ describe("offerFromVault", () => {
     assert.ok(offer)
     assert.equal(offer.artist, "Megadeth")
     assert.deepEqual(offer.because, ["Metallica"])
+  })
+})
+
+describe("suggestionsFromVault", () => {
+  it("does not lead with a neighbor of the alphabetically first artist", () => {
+    const tracks = [
+      ...songs("AC/DC", 1),
+      ...songs("Metallica", 3),
+      ...songs("Rage Against the Machine", 2),
+      ...songs("Soundgarden", 1),
+    ]
+    const suggestions = suggestionsFromVault(tracks)
+    assert.equal(suggestions[0], "Audioslave")
+    assert.ok(suggestions.indexOf("Megadeth") < suggestions.indexOf("Motorhead"))
+    assert.ok(suggestions.indexOf("Motorhead") > 11)
   })
 })
 

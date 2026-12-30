@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useVaultStore } from "../store/useVaultStore"
 import { useToastStore } from "../store/useToastStore"
-import { getDiscoverySuggestions } from "../lib/artistRelations"
 import { getSuggestedArtists } from "../lib/similarTracks"
+import { suggestionsFromVault } from "../lib/vaultOffer"
 
 export function DiscoveryPanel({
   onNavigate,
@@ -20,13 +20,8 @@ export function DiscoveryPanel({
     ? tracks.find((t) => t.id === nowPlayingId)
     : null
 
-  // Get all unique artists in library
-  const libraryArtists = Array.from(
-    new Set(tracks.map((t) => t.artist))
-  ).sort()
-
-  // Get suggested artists to discover
-  const suggestions = getDiscoverySuggestions(libraryArtists)
+  // Artists the vault points at, busiest sources first. Not A–Z.
+  const suggestions = suggestionsFromVault(tracks)
 
   // Get suggestions for current track
   const currentSuggestions = currentTrack

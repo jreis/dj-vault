@@ -23,6 +23,7 @@ import {
   songIdentity,
   uniqueSongs,
 } from "../lib/youtubeDiscover.ts"
+import { filtersFromStorage } from "../lib/filterTracks"
 import { advancePlayback, retreatPlayback } from "../lib/playbackOrder"
 import {
   firstTrackId,
@@ -267,6 +268,8 @@ interface VaultState {
   selectRelative: (delta: number, visibleIds: string[]) => void
   setFilters: (partial: Partial<Filters>) => void
   clearFilters: () => void
+  /** Library home: full vault, no open set, search, or Discover. Playback stays. */
+  goHome: () => void
   setShowAddForm: (open: boolean) => void
   setSimilarTo: (id: string | null) => void
   setDiscoverOpen: (open: boolean) => void
@@ -299,19 +302,6 @@ export const defaultFilters: Filters = {
 
 /** Starter rows in the order the old score list showed, before anyone moves them. */
 const starterTracks = legacyVoteOrder(SEED_TRACKS)
-
-function storedFilters(
-  saved: Partial<Filters> | undefined,
-  fallback: Filters,
-): Filters {
-  if (!saved) return fallback
-  const merged: Filters = { ...fallback, ...saved }
-  if ((saved.sortKey as string | undefined) === "score") {
-    merged.sortKey = "order"
-    merged.sortDir = "asc"
-  }
-  return merged
-}
 
 /** Library + guest + preview tracks for playback resolution. */
 export function selectPlaybackTracks(s: {
@@ -1264,6 +1254,23 @@ export const useVaultStore = create<VaultState>()(
         }))
       },
 
+      goHome: () => {
+        set((s) => ({
+          discoverOpen: false,
+          readingPlaylistId: null,
+          similarToId: null,
+          showAddForm: false,
+          setMode: false,
+          youtubeSearchQuery: null,
+          youtubePlayBestOf: false,
+          filters: {
+            ...defaultFilters,
+            sortKey: s.filters.sortKey,
+            sortDir: s.filters.sortDir,
+          },
+        }))
+      },
+
       setShowAddForm: (open) => set({ showAddForm: open }),
 
       setSimilarTo: (id) => set({ similarToId: id }),
@@ -1302,6 +1309,7 @@ export const useVaultStore = create<VaultState>()(
     {
       name: "dj-vault-v1",
       // Persist library + playlists + queue + UI prefs.
+      // The search query is dropped on load (filtersFromStorage).
       // If localStorage has a track list, that list is the source of truth.
       // First visit (no saved tracks) uses bundled seed tracks, then saves.
       // Playback is not restored — load starts paused on the first track.
@@ -1378,7 +1386,7 @@ export const useVaultStore = create<VaultState>()(
           isPlaying: false,
           selectedId: startId,
           queue,
-          filters: storedFilters(p.filters, current.filters),
+          filters: filtersFromStorage(p.filters, current.filters),
           darkMode:
             typeof p.darkMode === "boolean" ? p.darkMode : current.darkMode,
         }

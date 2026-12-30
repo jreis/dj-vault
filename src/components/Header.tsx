@@ -1,4 +1,5 @@
 import { resolveArtistExperience } from "../lib/artistExperience"
+import { hasActiveFilters } from "../lib/filterTracks"
 import { useVaultStore } from "../store/useVaultStore"
 import { VaultMenu } from "./VaultMenu"
 
@@ -20,6 +21,10 @@ export function Header({
   const setMode = useVaultStore((s) => s.setMode)
   const discoverOpen = useVaultStore((s) => s.discoverOpen)
   const setDiscoverOpen = useVaultStore((s) => s.setDiscoverOpen)
+  const goHome = useVaultStore((s) => s.goHome)
+  const readingPlaylistId = useVaultStore((s) => s.readingPlaylistId)
+  const similarToId = useVaultStore((s) => s.similarToId)
+  const filters = useVaultStore((s) => s.filters)
   const toggleSetMode = useVaultStore((s) => s.toggleSetMode)
   const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
   const queue = useVaultStore((s) => s.queue)
@@ -28,11 +33,28 @@ export function Header({
 
   const canOpenSet =
     Boolean(nowPlayingId) || queue.length > 0
+  const away =
+    discoverOpen ||
+    readingPlaylistId !== null ||
+    showAddForm ||
+    similarToId !== null ||
+    setMode ||
+    hasActiveFilters(filters)
+
+  function home() {
+    goHome()
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-vault-border bg-vault-surface/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={home}
+          aria-label={away ? "Back to your vault" : "DJ Vault"}
+          className="flex min-w-0 items-center gap-2.5 rounded-lg text-left sm:gap-3"
+        >
           <div
             className="vault-logo-glow flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-vault-amber/40 bg-vault-elevated text-vault-amber sm:h-10 sm:w-10"
             aria-hidden
@@ -67,7 +89,12 @@ export function Header({
               )}
             </h1>
             <p className="truncate text-[11px] text-vault-muted sm:text-xs">
-              {experience ? (
+              {away ? (
+                <>
+                  <span className="font-medium text-vault-amber">Home</span>
+                  <span className="mx-1.5 text-vault-border">·</span>
+                </>
+              ) : experience ? (
                 <>
                   {experience.tagline}
                   <span className="mx-1.5 text-vault-border">·</span>
@@ -83,12 +110,12 @@ export function Header({
                 : `${visibleCount} of ${trackCount}`}
             </p>
           </div>
-        </div>
+        </button>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => setDiscoverOpen(!discoverOpen)}
+            onClick={() => (discoverOpen ? home() : setDiscoverOpen(true))}
             aria-pressed={discoverOpen}
             className={`min-h-9 rounded-lg border px-2.5 py-1.5 text-sm transition ${
               discoverOpen

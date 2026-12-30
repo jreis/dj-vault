@@ -92,3 +92,20 @@ export function hasActiveFilters(filters: Filters): boolean {
     filters.era !== "All"
   )
 }
+
+/**
+ * A reload opens the full library. Genre, era, and sort stay.
+ * The search box does not, so the last artist typed is not the home page.
+ */
+export function filtersFromStorage(
+  saved: Partial<Filters> | undefined,
+  fallback: Filters,
+): Filters {
+  if (!saved) return { ...fallback, query: "" }
+  const merged: Filters = { ...fallback, ...saved, query: "" }
+  if ((saved.sortKey as string | undefined) === "score") {
+    merged.sortKey = "order"
+    merged.sortDir = "asc"
+  }
+  return merged
+}
