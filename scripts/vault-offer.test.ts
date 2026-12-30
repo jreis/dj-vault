@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import {
   becauseLine,
+  neighborsOf,
   offerFromVault,
   suggestionsFromVault,
 } from "../src/lib/vaultOffer.ts"
@@ -72,6 +73,34 @@ describe("suggestionsFromVault", () => {
     assert.equal(suggestions[0], "Audioslave")
     assert.ok(suggestions.indexOf("Megadeth") < suggestions.indexOf("Motorhead"))
     assert.ok(suggestions.indexOf("Motorhead") > 11)
+  })
+})
+
+describe("neighborsOf", () => {
+  it("names bands similar to the artist that is playing", () => {
+    assert.deepEqual(neighborsOf("Metallica", songs("Metallica", 3)), [
+      "Megadeth",
+      "Slayer",
+      "Anthrax",
+      "Testament",
+      "Exodus",
+      "Pantera",
+    ])
+  })
+
+  it("skips bands already in the vault", () => {
+    assert.deepEqual(
+      neighborsOf("Metallica", [
+        ...songs("Metallica", 1),
+        ...songs("Megadeth", 1),
+        ...songs("Slayer", 1),
+      ]),
+      ["Anthrax", "Testament", "Exodus", "Pantera"],
+    )
+  })
+
+  it("offers nothing for an artist with no known neighbors", () => {
+    assert.deepEqual(neighborsOf("Someone New", songs("Someone New", 1)), [])
   })
 })
 

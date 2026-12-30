@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { guessTrackMeta } from "../lib/guessTrackMeta"
-import { becauseLine, offerFromVault } from "../lib/vaultOffer"
+import { becauseLine, neighborsOf, offerFromVault } from "../lib/vaultOffer"
 import { youtubeThumbUrl } from "../lib/youtube"
 import {
   isSameSong,
@@ -13,22 +13,46 @@ import { useVaultStore } from "../store/useVaultStore"
 type LoadStatus = "loading" | "ready" | "error"
 
 /**
- * On arrival, one artist the vault points to who is not already in it,
- * plus a few of their songs when YouTube search is available.
+ * On arrival, one artist the vault points to who is not already in it.
+ * While a vault song is playing, that offer follows the artist you hear.
  */
 export function VaultOffer() {
   const tracks = useVaultStore((s) => s.tracks)
+  const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
+  const previewId = useVaultStore((s) => s.previewTrack?.id ?? null)
   const playPreview = useVaultStore((s) => s.playPreview)
   const addTrack = useVaultStore((s) => s.addTrack)
   const requestYoutubeSearch = useVaultStore((s) => s.requestYoutubeSearch)
   const showToast = useToastStore((s) => s.show)
-  const offer = useMemo(() => offerFromVault(tracks), [tracks])
-
+  const arrival = useMemo(() => offerFromVault(tracks), [tracks])
+  const playing = tracks.find((track) => track.id === nowPlayingId) ?? null
+  const playingArtist = playing?.artist ?? null
+  // A preview of an offered song is not a new vault artist. Keep the
+  // band the library was already playing.
+  const followedRef = useRef<string | null>(null)
+  if (playingArtist) followedRef.current = playingArtist
+  else if (!nowPlayingId) followedRef.current = null
+  const followedArtist =
+    playingArtist ?? (previewId ? followedRef.current : null)
+  const neighbors = useMemo(
+    () => (followedArtist ? neighborsOf(followedArtist, tracks) : []),
+    [followedArtist, tracks],
+  )
+  const following = neighbors.length > 0
+  const [picked, setPicked] = useState<string | null>(null)
   const [status, setStatus] = useState<LoadStatus>("loading")
   const [videos, setVideos] = useState<DiscoverVideo[]>([])
   const [addingId, setAddingId] = useState<string | null>(null)
 
-  const artist = offer?.artist ?? ""
+  useEffect(() => {
+    setPicked(null)
+  }, [followedArtist])
+
+  const artist = following
+    ? neighbors.some((name) => name === picked)
+      ? picked!
+      : neighbors[0]!
+    : (arrival?.artist ?? "")
 
   useEffect(() => {
     if (!artist) return
@@ -53,7 +77,7 @@ export function VaultOffer() {
   }, [artist])
 
   const songs = useMemo(() => {
-    if (!offer) return []
+    if (!artist) return []
     const library = tracks
     return videos
       .filter((video) => {
@@ -61,17 +85,19 @@ export function VaultOffer() {
           return false
         }
         const meta = guessTrackMeta({
-          query: offer.artist,
+          query: artist,
           videoTitle: video.title,
           channelTitle: video.channelTitle,
         })
         return !library.some((track) => isSameSong(track, meta))
       })
       .slice(0, 4)
-  }, [offer, tracks, videos])
+  }, [artist, tracks, videos])
 
-  if (!offer) return null
-  const suggested = offer
+  if (!artist) return null
+  const because = following
+    ? `Similar to ${followedArtist}`
+    : becauseLine(arrival?.because ?? [])
 
   function scrollToPlayer() {
     queueMicrotask(() => {
@@ -81,17 +107,21 @@ export function VaultOffer() {
     })
   }
 
+  const offerNote = following
+    ? `Offered because you're playing ${followedArtist}`
+    : `Offered because you have ${arrival?.because[0] ?? "your vault"}`
+
   function playVideo(video: DiscoverVideo) {
     const meta = guessTrackMeta({
-      query: suggested.artist,
+      query: artist,
       videoTitle: video.title,
       channelTitle: video.channelTitle,
     })
     playPreview({
       ...meta,
-      artist: meta.artist || suggested.artist,
+      artist: meta.artist || artist,
       youtubeId: video.youtubeId,
-      notes: `Offered because you have ${suggested.because[0] ?? "your vault"}`,
+      notes: offerNote,
     })
     showToast(`Playing “${meta.title}” — not in the vault yet`, "info")
     scrollToPlayer()
@@ -99,22 +129,20 @@ export function VaultOffer() {
 
   function addVideo(video: DiscoverVideo) {
     const meta = guessTrackMeta({
-      query: suggested.artist,
+      query: artist,
       videoTitle: video.title,
       channelTitle: video.channelTitle,
     })
     setAddingId(video.youtubeId)
     addTrack({
       ...meta,
-      artist: meta.artist || suggested.artist,
+      artist: meta.artist || artist,
       youtubeId: video.youtubeId,
-      notes: `Offered because you have ${suggested.because[0] ?? "your vault"}`,
+      notes: offerNote,
     })
     setAddingId(null)
     showToast(`Added “${meta.title}” to the vault`, "success")
   }
-
-  const line = becauseLine(suggested.because)
 
   return (
     <section
@@ -126,31 +154,62 @@ export function VaultOffer() {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-vault-muted">
             You might not know
           </h2>
-          <p className="mt-0.5 truncate text-sm font-medium text-vault-text">
-            {suggested.artist}
-          </p>
-          {line && (
-            <p className="mt-0.5 text-[11px] text-vault-muted/80">{line}</p>
+          {following ? (
+            <p className="mt-0.5 text-sm text-vault-text">{because}</p>
+          ) : (
+            <p className="mt-0.5 truncate text-sm font-medium text-vault-text">
+              {artist}
+            </p>
+          )}
+          {!following && because && (
+            <p className="mt-0.5 text-[11px] text-vault-muted/80">{because}</p>
           )}
         </div>
         <button
           type="button"
-          onClick={() => requestYoutubeSearch(suggested.artist)}
+          onClick={() => requestYoutubeSearch(artist)}
           className="shrink-0 rounded-lg border border-vault-border px-2.5 py-1.5 text-xs text-vault-muted hover:border-vault-amber hover:text-vault-amber"
         >
           Hear songs
         </button>
       </div>
 
+      {following && (
+        <div
+          className="flex gap-1.5 overflow-x-auto px-3 pb-2 sm:px-4"
+          role="group"
+          aria-label={`Bands similar to ${followedArtist}`}
+        >
+          {neighbors.map((name) => {
+            const pressed = name === artist
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={pressed}
+                onClick={() => setPicked(name)}
+                className={`max-w-48 shrink-0 truncate rounded-full px-3 py-1 text-xs ${
+                  pressed
+                    ? "bg-vault-amber font-medium text-vault-ink"
+                    : "bg-vault-elevated text-vault-muted hover:text-vault-text"
+                }`}
+              >
+                {name}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {status === "loading" && (
         <p className="px-3 pb-3 text-xs text-vault-muted sm:px-4">
-          Looking up {suggested.artist}…
+          Looking up {artist}…
         </p>
       )}
 
       {status !== "loading" && songs.length === 0 && (
         <p className="px-3 pb-3 text-xs text-vault-muted sm:px-4">
-          Hear a few {suggested.artist} songs, then add any you want to keep.
+          Hear a few {artist} songs, then add any you want to keep.
         </p>
       )}
 
@@ -158,7 +217,7 @@ export function VaultOffer() {
         <ul className="flex gap-2 overflow-x-auto px-3 pb-3 sm:px-4">
           {songs.map((video) => {
             const meta = guessTrackMeta({
-              query: suggested.artist,
+              query: artist,
               videoTitle: video.title,
               channelTitle: video.channelTitle,
             })
@@ -181,7 +240,7 @@ export function VaultOffer() {
                       {meta.title}
                     </p>
                     <p className="truncate text-[11px] text-vault-muted" title={meta.artist}>
-                      {meta.artist || suggested.artist}
+                      {meta.artist || artist}
                     </p>
                   </div>
                 </div>

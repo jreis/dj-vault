@@ -85,6 +85,31 @@ export function suggestionsFromVault(tracks: { artist: string }[]): string[] {
   return rankNeighbors(tracks).map((neighbor) => neighbor.artist)
 }
 
+const PLAYING_NEIGHBOR_CAP = 6
+
+/**
+ * Bands similar to the artist that is playing, skipping anyone already
+ * in the vault. Order is the similar-artist list, not the whole-vault vote.
+ */
+export function neighborsOf(
+  artist: string,
+  tracks: readonly { artist: string }[],
+): string[] {
+  const owned = new Set(
+    tracks.map((track) => track.artist.trim().toLowerCase()).filter(Boolean),
+  )
+  const names: string[] = []
+  for (const name of getSimilarArtists(artist)) {
+    const key = name.toLowerCase()
+    if (owned.has(key) || names.some((picked) => picked.toLowerCase() === key)) {
+      continue
+    }
+    names.push(name)
+    if (names.length >= PLAYING_NEIGHBOR_CAP) break
+  }
+  return names
+}
+
 /** "Because you have Nirvana, Pearl Jam, and Soundgarden". */
 export function becauseLine(artists: string[]): string {
   const names = artists.filter(Boolean)
