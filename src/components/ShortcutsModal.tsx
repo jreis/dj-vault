@@ -5,7 +5,7 @@ interface ShortcutsModalProps {
 
 const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "/", action: "Focus search" },
-  { keys: "Enter in search", action: "Search YouTube for that query" },
+  { keys: "Enter in search", action: "Open Discover and search YouTube" },
   { keys: "j / k  or  ↓ / ↑", action: "Move selection" },
   { keys: "gg / 0 / Home", action: "First track" },
   { keys: "G / $ / End", action: "Last track" },
@@ -19,7 +19,7 @@ const SHORTCUTS: { keys: string; action: string }[] = [
   { keys: "n / p", action: "Next / previous track" },
   { keys: "f", action: "Toggle set mode (live fullscreen)" },
   { keys: "a", action: "Open add-track form" },
-  { keys: "Esc", action: "Exit set mode / close panels / blur" },
+  { keys: "Esc", action: "Leave Discover / close panels / exit set mode" },
   { keys: "?", action: "This help" },
 ]
 

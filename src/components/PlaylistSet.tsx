@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { visibleSetSongs } from "../lib/filterTracks"
 import { moveIdByOne, reorderIds } from "../lib/trackOrder"
+import { playlistGapShelf } from "../lib/playlistGaps"
 import { seedsForPlaylist, tracksForPlaylist } from "../lib/playlistPlayback"
 import { useListDrag, type ListRowProps, type RowMotion } from "../hooks/useListDrag"
+import { PlaylistGaps } from "./PlaylistGaps"
 import { TrackOrderControls } from "./TrackOrderControls"
 import { createShareLink } from "../lib/shareApi"
 import { useToastStore } from "../store/useToastStore"
@@ -35,10 +37,13 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   const [editingDesc, setEditingDesc] = useState(false)
   const [descDraft, setDescDraft] = useState(playlist.description ?? "")
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [tab, setTab] = useState<"set" | "gaps">("set")
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
+  const gapShelf = playlistGapShelf(playlist.id)
 
   useEffect(() => {
     setConfirmingDelete(false)
+    setTab("set")
   }, [playlist.id])
 
   useEffect(() => {
@@ -255,49 +260,95 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
           )}
         </div>
       </header>
-      <ol>
-        {shown.map((song, index) => (
-          <SetRow
-            key={song.id}
-            song={song}
-            index={index}
-            count={shown.length}
-            playing={song.id === nowPlayingId}
-            paused={!isPlaying}
-            selected={song.id === selectedId}
-            curated={Boolean(playlist.curated)}
-            motion={rowMotion(song.id)}
-            row={rowProps(song.id, true)}
-            onSelect={() => select(song.id)}
-            onPlay={() => playFrom(song.id)}
-            onMove={(direction) => {
-              const next = moveIdByOne(
-                playlist.trackIds,
-                song.id,
-                direction,
-                shownIds,
-              )
-              if (next !== playlist.trackIds) {
-                updatePlaylistTracks(playlist.id, next)
-              }
-            }}
-            onRemove={() =>
-              updatePlaylistTracks(
-                playlist.id,
-                playlist.trackIds.filter((id) => id !== song.id),
-              )
-            }
-          />
-        ))}
-      </ol>
-      {shown.length === 0 && (
-        <p className="py-8 text-sm text-vault-muted">
-          {songs.length === 0
-            ? "This set is empty."
-            : "Nothing in this set matches the filter."}
-        </p>
+      {gapShelf && (
+        <div
+          role="tablist"
+          aria-label={`${playlist.name} songs`}
+          className="mb-3 flex gap-1.5"
+        >
+          <SetTab selected={tab === "set"} onClick={() => setTab("set")}>
+            This set
+          </SetTab>
+          <SetTab selected={tab === "gaps"} onClick={() => setTab("gaps")}>
+            You might not have
+          </SetTab>
+        </div>
+      )}
+      {gapShelf && tab === "gaps" ? (
+        <PlaylistGaps shelfId={gapShelf} />
+      ) : (
+        <>
+          <ol>
+            {shown.map((song, index) => (
+              <SetRow
+                key={song.id}
+                song={song}
+                index={index}
+                count={shown.length}
+                playing={song.id === nowPlayingId}
+                paused={!isPlaying}
+                selected={song.id === selectedId}
+                curated={Boolean(playlist.curated)}
+                motion={rowMotion(song.id)}
+                row={rowProps(song.id, true)}
+                onSelect={() => select(song.id)}
+                onPlay={() => playFrom(song.id)}
+                onMove={(direction) => {
+                  const next = moveIdByOne(
+                    playlist.trackIds,
+                    song.id,
+                    direction,
+                    shownIds,
+                  )
+                  if (next !== playlist.trackIds) {
+                    updatePlaylistTracks(playlist.id, next)
+                  }
+                }}
+                onRemove={() =>
+                  updatePlaylistTracks(
+                    playlist.id,
+                    playlist.trackIds.filter((id) => id !== song.id),
+                  )
+                }
+              />
+            ))}
+          </ol>
+          {shown.length === 0 && (
+            <p className="py-8 text-sm text-vault-muted">
+              {songs.length === 0
+                ? "This set is empty."
+                : "Nothing in this set matches the filter."}
+            </p>
+          )}
+        </>
       )}
     </article>
+  )
+}
+
+function SetTab({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean
+  onClick: () => void
+  children: string
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      onClick={onClick}
+      className={`rounded-full px-3 py-1 text-xs ${
+        selected
+          ? "bg-vault-amber font-medium text-vault-ink"
+          : "bg-vault-elevated text-vault-muted hover:text-vault-text"
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 

@@ -21,7 +21,7 @@ export function tourSteps(seedCount: number): TourStep[] {
     {
       title: "🔍 Smart Discovery",
       description:
-        "Type a name in Search and press Enter to find it on YouTube. Preview before you add — nothing is saved until you want it. Similar knows Tesla → Def Leppard, Nirvana → Pearl Jam, and more!",
+        "Open Discover for charts, related artists, and YouTube. From the library, type a name and press Enter to search there. Preview before you add — nothing is saved until you want it.",
       icon: "✨",
     },
     {

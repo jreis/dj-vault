@@ -311,7 +311,11 @@ export function useKeyboardNav(
         case "Escape": {
           countBuf.current = ""
           pending.current = ""
-          if (store.similarToId) {
+          if (store.discoverOpen) {
+            e.preventDefault()
+            if (store.youtubeSearchQuery) store.clearYoutubeSearch()
+            else store.setDiscoverOpen(false)
+          } else if (store.similarToId) {
             e.preventDefault()
             store.setSimilarTo(null)
           } else if (store.youtubeSearchQuery) {

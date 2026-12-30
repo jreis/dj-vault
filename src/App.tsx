@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Header } from "./components/Header"
 import { FilterBar } from "./components/FilterBar"
-import { ChartsPanel } from "./components/ChartsPanel"
-import { EraChartsPanel } from "./components/EraChartsPanel"
 import { ArtistExperiencePanel } from "./components/ArtistExperience"
-import { YoutubeSearchPanel } from "./components/YoutubeSearchPanel"
+import { DiscoverScreen } from "./components/DiscoverScreen"
 import { TrackTable } from "./components/TrackTable"
 import { Player } from "./components/Player"
 import { AddTrackForm } from "./components/AddTrackForm"
@@ -12,6 +10,7 @@ import { PlaylistStrip } from "./components/PlaylistStrip"
 import { PlaylistSet } from "./components/PlaylistSet"
 import { SharedSetBanner } from "./components/SharedSetBanner"
 import { SimilarTracks } from "./components/SimilarTracks"
+import { VaultOffer } from "./components/VaultOffer"
 import { RadioMode } from "./components/RadioMode"
 import { ShortcutsModal } from "./components/ShortcutsModal"
 import { FeatureTour } from "./components/FeatureTour"
@@ -23,7 +22,11 @@ import {
   applyArtistTheme,
   resolveArtistExperience,
 } from "./lib/artistExperience"
-import { filterAndSortTracks, visibleSetSongs } from "./lib/filterTracks"
+import {
+  filterAndSortTracks,
+  hasActiveFilters,
+  visibleSetSongs,
+} from "./lib/filterTracks"
 import { fallbackSelection } from "./lib/trackRow"
 import { fetchShortShare } from "./lib/shareApi"
 import { fetchPublishedSeeds } from "./lib/seedApi"
@@ -48,6 +51,7 @@ export default function App() {
   const filters = useVaultStore((s) => s.filters)
   const showAddForm = useVaultStore((s) => s.showAddForm)
   const setMode = useVaultStore((s) => s.setMode)
+  const discoverOpen = useVaultStore((s) => s.discoverOpen)
   const isPlaying = useVaultStore((s) => s.isPlaying)
   const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
   const loadGuestSet = useVaultStore((s) => s.loadGuestSet)
@@ -225,18 +229,25 @@ export default function App() {
           </div>
         )}
 
-        {artistExperience && (
+        {artistExperience && !discoverOpen && (
           <ArtistExperiencePanel experience={artistExperience} />
         )}
 
-        <YoutubeSearchPanel />
-        <SimilarTracks />
+        {!discoverOpen && <SimilarTracks />}
 
-        {/* Player first on mobile so thumbs can start a set quickly */}
+        {!discoverOpen &&
+          !artistExperience &&
+          !reading &&
+          !hasActiveFilters(filters) && <VaultOffer />}
+
+        {/* Player first on mobile so thumbs can start a set quickly.
+            Discover is the screen they opened, so it leads on a phone. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
           <section
             aria-label="Player and queue"
-            className={`order-1 min-w-0 space-y-3 lg:order-2 lg:self-start ${
+            className={`${
+              discoverOpen ? "order-2" : "order-1"
+            } min-w-0 space-y-3 lg:order-2 lg:self-start ${
               // Sticky traps Set Mode's fixed layer under the header.
               setMode ? "" : "lg:sticky lg:top-20"
             }`}
@@ -245,28 +256,36 @@ export default function App() {
             {!artistExperience && <RadioMode />}
           </section>
           <section
-            aria-label={reading ? reading.name : "Track library"}
-            className="order-2 min-w-0 lg:order-1"
+            aria-label={
+              discoverOpen
+                ? "Discover"
+                : reading
+                  ? reading.name
+                  : "Track library"
+            }
+            className={`${
+              discoverOpen ? "order-1" : "order-2"
+            } min-w-0 lg:order-1`}
           >
-            {!artistExperience && (
-              <PlaylistStrip
-                selectedId={reading?.id ?? null}
-                onSelect={setReadingPlaylistId}
-              />
-            )}
-            <div className="mb-3">
-              <FilterBar scope={showingSet ? readingAll : null} />
-            </div>
-            {!artistExperience && !reading && (
-              <>
-                <ChartsPanel />
-                <EraChartsPanel />
-              </>
-            )}
-            {reading && !artistExperience ? (
-              <PlaylistSet playlist={reading} />
+            {discoverOpen ? (
+              <DiscoverScreen />
             ) : (
-              <TrackTable tracks={visible} />
+              <>
+                {!artistExperience && (
+                  <PlaylistStrip
+                    selectedId={reading?.id ?? null}
+                    onSelect={setReadingPlaylistId}
+                  />
+                )}
+                <div className="mb-3">
+                  <FilterBar scope={showingSet ? readingAll : null} />
+                </div>
+                {reading && !artistExperience ? (
+                  <PlaylistSet playlist={reading} />
+                ) : (
+                  <TrackTable tracks={visible} />
+                )}
+              </>
             )}
           </section>
         </div>

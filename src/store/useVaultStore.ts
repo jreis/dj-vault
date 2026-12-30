@@ -150,6 +150,10 @@ interface VaultState {
   /** When set, SimilarTracks panel is open for this track id. */
   similarToId: string | null
   /**
+   * Discover is its own screen. Transient — a reload returns to the library.
+   */
+  discoverOpen: boolean
+  /**
    * Vault-search query the user asked to look up on YouTube.
    * Transient — not persisted. Cleared when filters reset.
    */
@@ -261,7 +265,8 @@ interface VaultState {
   clearFilters: () => void
   setShowAddForm: (open: boolean) => void
   setSimilarTo: (id: string | null) => void
-  /** Search YouTube for `query`, or the current vault search if omitted. */
+  setDiscoverOpen: (open: boolean) => void
+  /** Search YouTube for `query`, or the current vault search if omitted. Opens Discover. */
   requestYoutubeSearch: (query?: string, opts?: { playBestOf?: boolean }) => void
   clearYoutubeSearch: () => void
   /**
@@ -348,6 +353,7 @@ export const useVaultStore = create<VaultState>()(
       showAddForm: false,
       setMode: false,
       similarToId: null,
+      discoverOpen: false,
       youtubeSearchQuery: null,
       youtubeSearchSeq: 0,
       youtubePlayBestOf: false,
@@ -1251,14 +1257,16 @@ export const useVaultStore = create<VaultState>()(
 
       setSimilarTo: (id) => set({ similarToId: id }),
 
+      setDiscoverOpen: (open) => set({ discoverOpen: open }),
+
       requestYoutubeSearch: (query, opts) => {
         const q = (query ?? get().filters.query).trim()
         if (!q) return
         set((s) => ({
+          discoverOpen: true,
           youtubeSearchQuery: q,
           youtubeSearchSeq: s.youtubeSearchSeq + 1,
           youtubePlayBestOf: Boolean(opts?.playBestOf),
-          filters: { ...s.filters, query: q },
         }))
       },
 
@@ -1346,6 +1354,7 @@ export const useVaultStore = create<VaultState>()(
           guestTracks: [],
           guestSetName: null,
           previewTrack: null,
+          discoverOpen: false,
           youtubePlayBestOf: false,
           publishedSeeds: null,
           publishedPlaylists: null,

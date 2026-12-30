@@ -18,7 +18,7 @@ import { useToastStore } from "../store/useToastStore"
 
 type SearchStatus = "idle" | "loading" | "ready" | "error"
 
-export function YoutubeSearchPanel() {
+export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } = {}) {
   const tracks = useVaultStore((s) => s.tracks)
   const filters = useVaultStore((s) => s.filters)
   const filtersQuery = filters.query
@@ -241,10 +241,10 @@ export function YoutubeSearchPanel() {
     }
   }
 
-  // Prompt only on a vault miss. Results show after an explicit YouTube search
-  // (Enter in the search box, or the button) — including when the vault already
-  // has matches and the user wants more.
-  if (!activeQuery && !vaultMiss) return null
+  // On Discover, the screen has its own search field. The vault-miss prompt
+  // belongs on the library empty state, not beside the charts.
+  const showResults = discover ? Boolean(activeQuery) : Boolean(activeQuery) || vaultMiss
+  if (!showResults) return null
 
   const showPrompt = !activeQuery && vaultMiss
   const showManualFallback =

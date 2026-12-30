@@ -18,6 +18,8 @@ export function Header({
   const setShowAddForm = useVaultStore((s) => s.setShowAddForm)
   const showAddForm = useVaultStore((s) => s.showAddForm)
   const setMode = useVaultStore((s) => s.setMode)
+  const discoverOpen = useVaultStore((s) => s.discoverOpen)
+  const setDiscoverOpen = useVaultStore((s) => s.setDiscoverOpen)
   const toggleSetMode = useVaultStore((s) => s.toggleSetMode)
   const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
   const queue = useVaultStore((s) => s.queue)
@@ -84,6 +86,18 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setDiscoverOpen(!discoverOpen)}
+            aria-pressed={discoverOpen}
+            className={`min-h-9 rounded-lg border px-2.5 py-1.5 text-sm transition ${
+              discoverOpen
+                ? "border-vault-amber bg-vault-amber/15 text-vault-amber"
+                : "border-vault-border bg-vault-elevated text-vault-muted hover:border-vault-amber/50 hover:text-vault-text"
+            }`}
+          >
+            {discoverOpen ? "Library" : "Discover"}
+          </button>
           <VaultMenu />
           <button
             type="button"

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useToastStore } from "../store/useToastStore"
 import { useVaultStore } from "../store/useVaultStore"
-import { DiscoveryPanel } from "./DiscoveryPanel"
 import { MusicProfile } from "./MusicProfile"
 import { Toolbar } from "./Toolbar"
 
@@ -84,6 +83,16 @@ export function VaultMenu() {
                 Close
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                useVaultStore.getState().setDiscoverOpen(true)
+                setOpen(false)
+              }}
+              className="mb-4 w-full rounded-lg bg-vault-amber px-3 py-2 text-sm font-medium text-vault-ink hover:brightness-110"
+            >
+              Discover new music
+            </button>
             <Toolbar compact />
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -114,10 +123,6 @@ export function VaultMenu() {
               />
             </div>
             <div className="mt-4 space-y-3">
-              <DiscoveryPanel
-                defaultExpanded
-                onNavigate={() => setOpen(false)}
-              />
               <MusicProfile defaultExpanded />
             </div>
           </div>

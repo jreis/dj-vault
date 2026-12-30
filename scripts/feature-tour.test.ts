@@ -16,5 +16,6 @@ describe("tourSteps", () => {
   it("keeps the rest of the tour the same length", () => {
     assert.equal(tourSteps(6).length, 6)
     assert.equal(tourSteps(6)[1]?.title, "🔍 Smart Discovery")
+    assert.match(tourSteps(6)[1]?.description ?? "", /Open Discover/)
   })
 })

@@ -1,0 +1,75 @@
+import assert from "node:assert/strict"
+import { describe, it } from "node:test"
+import { becauseLine, offerFromVault } from "../src/lib/vaultOffer.ts"
+
+function songs(artist: string, count: number): { artist: string }[] {
+  return Array.from({ length: count }, () => ({ artist }))
+}
+
+describe("offerFromVault", () => {
+  it("offers nothing when the vault has no known neighbors", () => {
+    assert.equal(offerFromVault([]), null)
+    assert.equal(offerFromVault([{ artist: "Someone New" }]), null)
+  })
+
+  it("offers the closest artist who is not already in the vault", () => {
+    const offer = offerFromVault(songs("Nirvana", 1))
+    assert.ok(offer)
+    assert.equal(offer.artist, "Pearl Jam")
+    assert.deepEqual(offer.because, ["Nirvana"])
+  })
+
+  it("does not offer an artist the vault already has", () => {
+    const offer = offerFromVault([
+      ...songs("Nirvana", 1),
+      ...songs("Pearl Jam", 1),
+    ])
+    assert.ok(offer)
+    assert.notEqual(offer.artist.toLowerCase(), "pearl jam")
+    assert.notEqual(offer.artist.toLowerCase(), "nirvana")
+    assert.equal(offer.artist, "Soundgarden")
+    assert.deepEqual(offer.because, ["Nirvana", "Pearl Jam"])
+  })
+
+  it("prefers an artist that more of the vault points at", () => {
+    const offer = offerFromVault([
+      ...songs("Metallica", 3),
+      ...songs("Rage Against the Machine", 2),
+      ...songs("Soundgarden", 1),
+    ])
+    assert.ok(offer)
+    assert.equal(offer.artist, "Audioslave")
+    assert.deepEqual(offer.because, [
+      "Rage Against the Machine",
+      "Soundgarden",
+    ])
+  })
+
+  it("weighs the artists they have more songs by", () => {
+    const offer = offerFromVault([
+      ...songs("Metallica", 3),
+      ...songs("Nirvana", 1),
+    ])
+    assert.ok(offer)
+    assert.equal(offer.artist, "Megadeth")
+    assert.deepEqual(offer.because, ["Metallica"])
+  })
+})
+
+describe("becauseLine", () => {
+  it("names the vault artists that led here", () => {
+    assert.equal(becauseLine(["Nirvana"]), "Because you have Nirvana")
+    assert.equal(
+      becauseLine(["Nirvana", "Pearl Jam"]),
+      "Because you have Nirvana and Pearl Jam",
+    )
+    assert.equal(
+      becauseLine(["Nirvana", "Pearl Jam", "Soundgarden"]),
+      "Because you have Nirvana, Pearl Jam, and Soundgarden",
+    )
+    assert.equal(
+      becauseLine(["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains"]),
+      "Because you have Nirvana, Pearl Jam, Soundgarden, and others",
+    )
+  })
+})
