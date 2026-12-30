@@ -4,6 +4,7 @@ import {
   becauseLine,
   neighborsOf,
   offerFromVault,
+  offerTrackAfter,
   suggestionsFromVault,
 } from "../src/lib/vaultOffer.ts"
 
@@ -101,6 +102,81 @@ describe("neighborsOf", () => {
 
   it("offers nothing for an artist with no known neighbors", () => {
     assert.deepEqual(neighborsOf("Someone New", songs("Someone New", 1)), [])
+  })
+})
+
+describe("offerTrackAfter", () => {
+  const library = [{ id: "met" }, { id: "nir" }]
+
+  it("stays on the arrival offer until a library track is chosen", () => {
+    assert.equal(
+      offerTrackAfter(library, null, { type: "click", trackId: "nope" }),
+      null,
+    )
+    assert.equal(
+      offerTrackAfter(library, null, {
+        type: "play",
+        trackId: "guest",
+        previousId: null,
+      }),
+      null,
+    )
+  })
+
+  it("follows a clicked library track while another song is in focus", () => {
+    assert.equal(
+      offerTrackAfter(library, null, { type: "click", trackId: "nir" }),
+      "nir",
+    )
+    assert.equal(
+      offerTrackAfter(library, "met", { type: "click", trackId: "nir" }),
+      "nir",
+    )
+  })
+
+  it("follows a different library song when playback moves to it", () => {
+    assert.equal(
+      offerTrackAfter(library, null, {
+        type: "play",
+        trackId: "met",
+        previousId: null,
+      }),
+      "met",
+    )
+    assert.equal(
+      offerTrackAfter(library, "nir", {
+        type: "play",
+        trackId: "met",
+        previousId: "nir",
+      }),
+      "met",
+    )
+  })
+
+  it("keeps a click when the song already playing resumes", () => {
+    assert.equal(
+      offerTrackAfter(library, "nir", {
+        type: "play",
+        trackId: "met",
+        previousId: "met",
+      }),
+      "nir",
+    )
+  })
+
+  it("leaves the offer alone for a song that is not in the library", () => {
+    assert.equal(
+      offerTrackAfter(library, "met", {
+        type: "play",
+        trackId: "preview",
+        previousId: "met",
+      }),
+      "met",
+    )
+  })
+
+  it("returns to the arrival offer when playback stops", () => {
+    assert.equal(offerTrackAfter(library, "met", { type: "stop" }), null)
   })
 })
 

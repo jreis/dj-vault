@@ -70,7 +70,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
   const selectedId = useVaultStore((s) => s.selectedId)
   const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
   const queue = useVaultStore((s) => s.queue)
-  const select = useVaultStore((s) => s.select)
+  const chooseTrack = useVaultStore((s) => s.chooseTrack)
   const play = useVaultStore((s) => s.play)
   const moveTrack = useVaultStore((s) => s.moveTrack)
   const placeTrack = useVaultStore((s) => s.placeTrack)
@@ -175,7 +175,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
               data-selected={highlighted}
               data-cursor={cursor || undefined}
               aria-current={highlighted ? "true" : undefined}
-              onClick={() => select(track.id)}
+              onClick={() => chooseTrack(track.id)}
               {...rowProps(track.id, canReorder)}
               style={motion.style}
               className={`track-row rounded-xl border border-vault-border bg-vault-surface p-3 shadow-sm transition-colors ${
@@ -344,7 +344,7 @@ export function TrackTable({ tracks }: TrackTableProps) {
                     data-selected={highlighted}
                     data-cursor={cursor || undefined}
                     aria-current={highlighted ? "true" : undefined}
-                    onClick={() => select(track.id)}
+                    onClick={() => chooseTrack(track.id)}
                     onDoubleClick={() => play(track.id)}
                     {...rowProps(track.id, canReorder)}
                   >

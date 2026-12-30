@@ -87,6 +87,32 @@ export function suggestionsFromVault(tracks: { artist: string }[]): string[] {
 
 const PLAYING_NEIGHBOR_CAP = 6
 
+export type OfferTrackAction =
+  | { type: "click"; trackId: string }
+  | { type: "play"; trackId: string; previousId: string | null }
+  | { type: "stop" }
+
+/**
+ * Library track "You might not know" follows, or null for the arrival offer.
+ * A click follows that song, including while another song is playing.
+ * Starting a different library song follows the song you hear.
+ * Resuming the song already playing keeps a click.
+ * A preview, or any song that is not in the library, leaves the choice alone.
+ * Stopping playback returns to the arrival offer.
+ */
+export function offerTrackAfter(
+  tracks: readonly { id: string }[],
+  trackId: string | null,
+  action: OfferTrackAction,
+): string | null {
+  if (action.type === "stop") return null
+  const inLibrary = tracks.some((track) => track.id === action.trackId)
+  if (!inLibrary) return trackId
+  if (action.type === "click") return action.trackId
+  if (trackId && action.previousId === action.trackId) return trackId
+  return action.trackId
+}
+
 /**
  * Bands similar to the artist that is playing, skipping anyone already
  * in the vault. Order is the similar-artist list, not the whole-vault vote.

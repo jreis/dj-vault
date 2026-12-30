@@ -25,6 +25,7 @@ import {
 } from "../lib/youtubeDiscover.ts"
 import { filtersFromStorage } from "../lib/filterTracks"
 import { advancePlayback, retreatPlayback } from "../lib/playbackOrder"
+import { offerTrackAfter } from "../lib/vaultOffer"
 import {
   firstTrackId,
   legacyVoteOrder,
@@ -143,6 +144,12 @@ interface VaultState {
    */
   isPlaying: boolean
   selectedId: string | null
+  /**
+   * Library track "You might not know" follows.
+   * A row click or a new song sets it. Null is the arrival offer.
+   * Not persisted. Keyboard movement does not change it.
+   */
+  offerTrackId: string | null
   filters: Filters
   darkMode: boolean
   showAddForm: boolean
@@ -265,6 +272,8 @@ interface VaultState {
 
   // selection / filters
   select: (id: string | null) => void
+  /** Select a library row and point "You might not know" at that song. */
+  chooseTrack: (id: string) => void
   selectRelative: (delta: number, visibleIds: string[]) => void
   setFilters: (partial: Partial<Filters>) => void
   clearFilters: () => void
@@ -344,6 +353,7 @@ export const useVaultStore = create<VaultState>()(
       nowPlayingId: null,
       isPlaying: false,
       selectedId: firstTrackId(starterTracks),
+      offerTrackId: null,
       filters: defaultFilters,
       darkMode: true,
       showAddForm: false,
@@ -392,6 +402,14 @@ export const useVaultStore = create<VaultState>()(
               wasPreview && previewId && s.nowPlayingId === previewId
                 ? track.id
                 : s.nowPlayingId,
+            offerTrackId:
+              wasPreview && previewId && s.nowPlayingId === previewId
+                ? offerTrackAfter([track, ...s.tracks], s.offerTrackId, {
+                    type: "play",
+                    trackId: track.id,
+                    previousId: previewId,
+                  })
+                : s.offerTrackId,
             queue:
               wasPreview && previewId
                 ? s.queue.map((id) => (id === previewId ? track.id : id))
@@ -413,6 +431,7 @@ export const useVaultStore = create<VaultState>()(
             isPlaying:
               s.nowPlayingId === id ? false : s.isPlaying,
             selectedId: s.selectedId === id ? null : s.selectedId,
+            offerTrackId: s.offerTrackId === id ? null : s.offerTrackId,
             similarToId: s.similarToId === id ? null : s.similarToId,
             guestTracks: s.guestTracks.filter((t) => t.id !== id),
           }
@@ -488,6 +507,7 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: null,
           isPlaying: false,
           selectedId: firstTrackId(seeds),
+          offerTrackId: null,
           filters: defaultFilters,
           similarToId: null,
           setMode: false,
@@ -507,6 +527,7 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: null,
           isPlaying: false,
           selectedId: null,
+          offerTrackId: null,
           similarToId: null,
           setMode: false,
           awaitingPublishedSeeds: false,
@@ -578,6 +599,7 @@ export const useVaultStore = create<VaultState>()(
             nowPlayingId: null,
             isPlaying: false,
             selectedId: firstTrackId(tracksWithBPM),
+            offerTrackId: null,
             playlists: s.playlists,
             heldTracks: retainPlaylistTracks(
               s.heldTracks,
@@ -978,6 +1000,11 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: first,
           isPlaying: true,
           selectedId: first,
+          offerTrackId: offerTrackAfter(
+            [...s.tracks, ...toAdd],
+            s.offerTrackId,
+            { type: "play", trackId: first, previousId: s.nowPlayingId },
+          ),
           queue: rest,
           readingPlaylistId: playlist.id,
           discoverOpen: false,
@@ -1070,11 +1097,17 @@ export const useVaultStore = create<VaultState>()(
       play: (id) => {
         const prev = get().nowPlayingId
         const preview = get().previewTrack
+        const s = get()
         set({
           nowPlayingId: id,
           isPlaying: true,
           selectedId: id,
           previewTrack: previewIfCurrent(preview, id),
+          offerTrackId: offerTrackAfter(s.tracks, s.offerTrackId, {
+            type: "play",
+            trackId: id,
+            previousId: prev,
+          }),
         })
         // Same track is already mounted — resume in this click so autoplay
         // policies treat it as a user gesture (Start Radio, Play on current).
@@ -1103,6 +1136,9 @@ export const useVaultStore = create<VaultState>()(
           isPlaying: false,
           setMode: false,
           previewTrack: null,
+          offerTrackId: offerTrackAfter(get().tracks, get().offerTrackId, {
+            type: "stop",
+          }),
         }),
 
       enqueue: (id) => {
@@ -1174,6 +1210,11 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: first,
           isPlaying: true,
           selectedId: first,
+          offerTrackId: offerTrackAfter(get().tracks, get().offerTrackId, {
+            type: "play",
+            trackId: first,
+            previousId: get().nowPlayingId,
+          }),
           queue: rest,
           previewTrack: previewIfCurrent(get().previewTrack, first),
           // Multi-track sets open the live view — best demo moment.
@@ -1194,6 +1235,9 @@ export const useVaultStore = create<VaultState>()(
             isPlaying: false,
             queue: [],
             previewTrack: null,
+            offerTrackId: offerTrackAfter(tracks, get().offerTrackId, {
+              type: "stop",
+            }),
           })
           return
         }
@@ -1201,6 +1245,11 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: advanced.id,
           isPlaying: true,
           selectedId: advanced.id,
+          offerTrackId: offerTrackAfter(tracks, get().offerTrackId, {
+            type: "play",
+            trackId: advanced.id,
+            previousId: nowPlayingId,
+          }),
           queue: advanced.queue,
           previewTrack: previewIfCurrent(previewTrack, advanced.id),
         })
@@ -1214,11 +1263,25 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: prev,
           isPlaying: true,
           selectedId: prev,
+          offerTrackId: offerTrackAfter(tracks, get().offerTrackId, {
+            type: "play",
+            trackId: prev,
+            previousId: nowPlayingId,
+          }),
           previewTrack: previewIfCurrent(previewTrack, prev),
         })
       },
 
       select: (id) => set({ selectedId: id }),
+
+      chooseTrack: (id) =>
+        set((s) => ({
+          selectedId: id,
+          offerTrackId: offerTrackAfter(s.tracks, s.offerTrackId, {
+            type: "click",
+            trackId: id,
+          }),
+        })),
 
       selectRelative: (delta, visibleIds) => {
         if (visibleIds.length === 0) return
@@ -1385,6 +1448,7 @@ export const useVaultStore = create<VaultState>()(
           nowPlayingId: null,
           isPlaying: false,
           selectedId: startId,
+          offerTrackId: null,
           queue,
           filters: filtersFromStorage(p.filters, current.filters),
           darkMode:

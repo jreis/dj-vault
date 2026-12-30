@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { guessTrackMeta } from "../lib/guessTrackMeta"
 import { becauseLine, neighborsOf, offerFromVault } from "../lib/vaultOffer"
 import { youtubeThumbUrl } from "../lib/youtube"
@@ -14,26 +14,20 @@ type LoadStatus = "loading" | "ready" | "error"
 
 /**
  * On arrival, one artist the vault points to who is not already in it.
- * While a vault song is playing, that offer follows the artist you hear.
+ * Clicking a library row, or starting a different song, follows that artist.
  */
 export function VaultOffer() {
   const tracks = useVaultStore((s) => s.tracks)
   const nowPlayingId = useVaultStore((s) => s.nowPlayingId)
-  const previewId = useVaultStore((s) => s.previewTrack?.id ?? null)
+  const offerTrackId = useVaultStore((s) => s.offerTrackId)
   const playPreview = useVaultStore((s) => s.playPreview)
   const addTrack = useVaultStore((s) => s.addTrack)
   const requestYoutubeSearch = useVaultStore((s) => s.requestYoutubeSearch)
   const showToast = useToastStore((s) => s.show)
   const arrival = useMemo(() => offerFromVault(tracks), [tracks])
+  const focused = tracks.find((track) => track.id === offerTrackId) ?? null
+  const followedArtist = focused?.artist.trim() || null
   const playing = tracks.find((track) => track.id === nowPlayingId) ?? null
-  const playingArtist = playing?.artist ?? null
-  // A preview of an offered song is not a new vault artist. Keep the
-  // band the library was already playing.
-  const followedRef = useRef<string | null>(null)
-  if (playingArtist) followedRef.current = playingArtist
-  else if (!nowPlayingId) followedRef.current = null
-  const followedArtist =
-    playingArtist ?? (previewId ? followedRef.current : null)
   const neighbors = useMemo(
     () => (followedArtist ? neighborsOf(followedArtist, tracks) : []),
     [followedArtist, tracks],
@@ -107,8 +101,13 @@ export function VaultOffer() {
     })
   }
 
+  const hearingFollowed =
+    followedArtist !== null &&
+    playing?.artist.trim().toLowerCase() === followedArtist.toLowerCase()
   const offerNote = following
-    ? `Offered because you're playing ${followedArtist}`
+    ? hearingFollowed
+      ? `Offered because you're playing ${followedArtist}`
+      : `Similar to ${followedArtist}`
     : `Offered because you have ${arrival?.because[0] ?? "your vault"}`
 
   function playVideo(video: DiscoverVideo) {

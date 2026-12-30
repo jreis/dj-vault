@@ -24,7 +24,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   const queue = useVaultStore((s) => s.queue)
   const playPlaylist = useVaultStore((s) => s.playPlaylist)
   const playSet = useVaultStore((s) => s.playSet)
-  const select = useVaultStore((s) => s.select)
+  const chooseTrack = useVaultStore((s) => s.chooseTrack)
   const selectedId = useVaultStore((s) => s.selectedId)
   const renamePlaylist = useVaultStore((s) => s.renamePlaylist)
   const updatePlaylistDescription = useVaultStore(
@@ -102,8 +102,6 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
     const ids = songs.slice(index < 0 ? 0 : index).map((song) => song.id)
     if (ids.length === 0) return
     playSet(ids)
-    const first = ids[0]
-    if (first) select(first)
   }
 
   async function share() {
@@ -295,7 +293,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
                 curated={Boolean(playlist.curated)}
                 motion={rowMotion(song.id)}
                 row={rowProps(song.id, true)}
-                onSelect={() => select(song.id)}
+                onSelect={() => chooseTrack(song.id)}
                 onPlay={() => playFrom(song.id)}
                 onMove={(direction) => {
                   const next = moveIdByOne(
