@@ -6,6 +6,7 @@ import {
   guessTitleArtist,
   isSameSong,
   isMisassignedRickroll,
+  ownedSongsForSearch,
   pickAlternateVideo,
   repairHtmlEntities,
   repairMisassignedRickrolls,
@@ -24,6 +25,42 @@ function video(
     ...over,
   }
 }
+
+describe("ownedSongsForSearch", () => {
+  const tracks = [
+    { id: "1", title: "The Game", artist: "Motorhead", youtubeId: "game" },
+    { id: "2", title: "Ace of Spades", artist: "Motorhead", youtubeId: "ace" },
+    { id: "3", title: "Smells Like Teen Spirit", artist: "Nirvana", youtubeId: "spirit" },
+  ]
+
+  it("returns the vault songs when every video is one they already have", () => {
+    const owned = ownedSongsForSearch(
+      [{ youtubeId: "ace" }, { youtubeId: "game" }],
+      tracks,
+      "Motorhead",
+    )
+    assert.deepEqual(
+      owned.map((song) => song.title),
+      ["Ace of Spades", "The Game"],
+    )
+  })
+
+  it("uses the vault when the search comes back empty", () => {
+    const owned = ownedSongsForSearch([], tracks, "motorhead")
+    assert.deepEqual(
+      owned.map((song) => song.title),
+      ["The Game", "Ace of Spades"],
+    )
+  })
+
+  it("returns nothing when the search and the vault both miss", () => {
+    assert.deepEqual(ownedSongsForSearch([], tracks, "Kyuss"), [])
+    assert.deepEqual(
+      ownedSongsForSearch([{ youtubeId: "other" }], tracks, "Kyuss"),
+      [],
+    )
+  })
+})
 
 describe("youtubeSearchFromEnter", () => {
   it("does not auto-add artist searches to the vault", () => {

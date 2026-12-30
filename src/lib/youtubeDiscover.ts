@@ -513,6 +513,34 @@ export async function fetchSimilarVideos(
 }
 
 /**
+ * Songs from a YouTube search that the vault already has.
+ * When the search itself comes back empty, match the query against the vault
+ * instead — those hits were often excluded because they are already saved.
+ */
+export function ownedSongsForSearch<
+  T extends { id: string; title: string; artist: string; youtubeId: string },
+>(results: readonly { youtubeId: string }[], tracks: readonly T[], query: string): T[] {
+  const byId = new Map(tracks.map((track) => [track.youtubeId, track]))
+  const seen = new Set<string>()
+  const fromResults: T[] = []
+  for (const video of results) {
+    const track = byId.get(video.youtubeId)
+    if (!track || seen.has(track.id)) continue
+    seen.add(track.id)
+    fromResults.push(track)
+  }
+  if (fromResults.length > 0 || results.length > 0) return fromResults
+
+  const needle = query.trim().toLowerCase()
+  if (!needle) return []
+  return tracks.filter(
+    (track) =>
+      track.artist.toLowerCase().includes(needle) ||
+      track.title.toLowerCase().includes(needle),
+  )
+}
+
+/**
  * Search YouTube by a literal free-text query (artist, title, or both) for
  * the add-track flow. Shares the same server-side quota budget and
  * client-side backoff as fetchSimilarVideos.
@@ -521,7 +549,7 @@ export async function searchYouTubeVideos(
   query: string,
   exclude: Set<string>,
   signal?: AbortSignal,
-  opts?: { uniqueBySong?: boolean },
+  opts?: { uniqueBySong?: boolean; bestOf?: boolean },
 ): Promise<{ items: DiscoverVideo[]; query: string }> {
   if (isDiscoverClientBlocked()) {
     throw new DiscoverError(
@@ -534,6 +562,7 @@ export async function searchYouTubeVideos(
     q: query,
     exclude: [...exclude].slice(0, 60).join(","),
   })
+  if (opts?.bestOf) params.set("best", "1")
 
   let res: Response
   try {

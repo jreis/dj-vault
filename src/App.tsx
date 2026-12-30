@@ -63,7 +63,8 @@ export default function App() {
 
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [shareLoading, setShareLoading] = useState(false)
-  const [readingPlaylistId, setReadingPlaylistId] = useState<string | null>(null)
+  const readingPlaylistId = useVaultStore((s) => s.readingPlaylistId)
+  const setReadingPlaylistId = useVaultStore((s) => s.setReadingPlaylistId)
   const [hydrated, setHydrated] = useState(() =>
     useVaultStore.persist.hasHydrated(),
   )

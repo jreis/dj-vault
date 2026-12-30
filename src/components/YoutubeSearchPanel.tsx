@@ -8,6 +8,7 @@ import {
 import {
   DiscoverError,
   looksLikeArtistQuery,
+  ownedSongsForSearch,
   searchYouTubeVideos,
   titleCaseQuery,
   youtubeSearchFromEnter,
@@ -27,6 +28,7 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
   const requestYoutubeSearch = useVaultStore((s) => s.requestYoutubeSearch)
   const clearYoutubeSearch = useVaultStore((s) => s.clearYoutubeSearch)
   const playArtistBestOf = useVaultStore((s) => s.playArtistBestOf)
+  const play = useVaultStore((s) => s.play)
   const addTrack = useVaultStore((s) => s.addTrack)
   const playPreview = useVaultStore((s) => s.playPreview)
   const enqueueNext = useVaultStore((s) => s.enqueueNext)
@@ -59,6 +61,10 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
   const visibleResults = useMemo(
     () => results.filter((v) => !vaultYtIds.has(v.youtubeId)),
     [results, vaultYtIds],
+  )
+  const alreadyOwned = useMemo(
+    () => ownedSongsForSearch(results, tracks, activeQuery),
+    [results, tracks, activeQuery],
   )
   const artistQuery = looksLikeArtistQuery(activeQuery || typedQuery)
   const artistLabel = titleCaseQuery(activeQuery || typedQuery)
@@ -105,7 +111,7 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
       return
     }
     showToast(
-      `Added playlist “${pl.name}” · ${pl.trackIds.length} song${pl.trackIds.length === 1 ? "" : "s"}`,
+      `Playing “${pl.name}” · ${pl.trackIds.length} song${pl.trackIds.length === 1 ? "" : "s"}`,
       "success",
     )
     scrollToPlayer()
@@ -139,7 +145,9 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
     const playBest = useVaultStore.getState().youtubePlayBestOf
     const exclude = playBest ? new Set<string>() : excludeRef.current
 
-    searchYouTubeVideos(activeQuery, exclude, ac.signal)
+    searchYouTubeVideos(activeQuery, exclude, ac.signal, {
+      bestOf: playBest,
+    })
       .then((res) => {
         if (ac.signal.aborted) return
         setResults(res.items)
@@ -291,7 +299,7 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
           </p>
           <p className="mt-0.5 text-[11px] text-vault-muted/80">
             {artistQuery
-              ? "Preview to listen first. Play best of adds their most-played videos to a playlist — only if you want them in the vault."
+              ? "Preview to listen first. Play best of starts their best-known songs and saves that set."
               : "Preview to listen first. Add keeps it in the vault. Genre and year are guessed — edit later if needed."}
           </p>
         </div>
@@ -369,20 +377,53 @@ export function YoutubeSearchPanel({ discover = false }: { discover?: boolean } 
         </div>
       )}
 
-      {status === "ready" && visibleResults.length === 0 && (
-        <p className="px-4 py-5 text-center text-sm text-vault-muted">
-          No new videos. Try a more specific query, or{" "}
-          <a
-            href={youtubeWebSearchUrl(activeQuery)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-vault-amber underline underline-offset-2 hover:text-vault-text"
-          >
-            search YouTube ↗
-          </a>
-          .
-        </p>
-      )}
+      {status === "ready" &&
+        visibleResults.length === 0 &&
+        alreadyOwned.length > 0 && (
+          <div className="px-4 py-3">
+            <p className="text-sm text-vault-muted">Already in the vault.</p>
+            <ul className="mt-1 divide-y divide-vault-border/60">
+              {alreadyOwned.slice(0, 12).map((track) => (
+                <li key={track.id} className="flex items-center gap-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-vault-text">
+                      {track.title}
+                    </p>
+                    <p className="truncate text-xs text-vault-muted">
+                      {track.artist}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      play(track.id)
+                      scrollToPlayer()
+                    }}
+                    className="w-14 text-xs text-vault-muted hover:text-vault-text"
+                  >
+                    Play
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+      {status === "ready" &&
+        visibleResults.length === 0 &&
+        alreadyOwned.length === 0 && (
+          <p className="px-4 py-5 text-center text-sm text-vault-muted">
+            No videos for “{activeQuery}”.{" "}
+            <a
+              href={youtubeWebSearchUrl(activeQuery)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-vault-amber underline underline-offset-2 hover:text-vault-text"
+            >
+              Open YouTube ↗
+            </a>
+          </p>
+        )}
 
       {visibleResults.length > 0 && (
         <ul className="divide-y divide-vault-border/60">

@@ -8,6 +8,10 @@
  */
 
 import { decodeHtmlEntities } from "../../src/lib/youtubeDiscover.ts"
+import {
+  pickSignatureVideo,
+  signatureSongs,
+} from "../../src/lib/signatureSongs.ts"
 
 export type SimilarSearchResult = {
   status: number
@@ -245,14 +249,18 @@ function tokenMatchesHay(token: string, hay: string, words: string[]): boolean {
   return false
 }
 
+function foldMarks(value: string): string {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+}
+
 /** Keep videos that actually name the artist in the title or channel. */
 export function videoMatchesArtistQuery(
   item: { title: string; channelTitle: string },
   q: string,
 ): boolean {
-  const hay = `${item.title} ${item.channelTitle}`.toLowerCase()
+  const hay = foldMarks(`${item.title} ${item.channelTitle}`)
   const words = hay.split(/[^a-z0-9]+/).filter(Boolean)
-  const need = artistTokens(q)
+  const need = artistTokens(q).map((token) => foldMarks(token))
   return need.length > 0 && need.every((t) => tokenMatchesHay(t, hay, words))
 }
 
@@ -439,6 +447,16 @@ export async function handleTrackSearch(
 
   const exclude = parseExcludeIds(excludeRaw)
 
+  // Play best of a known artist: their signature songs, not the most-viewed
+  // upload (a live show often beats the hit).
+  if (params.get("best") === "1") {
+    const songs = signatureSongs(q)
+    if (songs && songs.length > 0) {
+      const signature = await searchSignatureSongs(q, songs, exclude, env)
+      if (signature) return signature
+    }
+  }
+
   // Bare artist name: bias toward their most-viewed (i.e. best-known) tracks
   // instead of raw relevance, which mixes in remixes, covers, and deep cuts.
   const artistLike = looksLikeArtistQuery(q)
@@ -464,4 +482,46 @@ export async function handleTrackSearch(
     result.body.query = q
   }
   return result
+}
+
+type SearchVideo = {
+  youtubeId: string
+  title: string
+  channelTitle: string
+  thumbnailUrl: string
+}
+
+async function searchSignatureSongs(
+  artist: string,
+  songs: readonly string[],
+  exclude: Set<string>,
+  env: DiscoveryEnv,
+): Promise<SimilarSearchResult | null> {
+  const items: SearchVideo[] = []
+  const seen = new Set(exclude)
+  for (const song of songs) {
+    const result = await runYouTubeSearch(
+      `${artist} ${song}`,
+      seen,
+      env,
+      "relevance",
+      8,
+      artist,
+    )
+    if (result.status !== 200) {
+      if (items.length > 0) break
+      return result
+    }
+    const videos = (result.body.items ?? []) as SearchVideo[]
+    const hit = pickSignatureVideo(videos, artist, song)
+    if (!hit) continue
+    seen.add(hit.youtubeId)
+    items.push(hit)
+  }
+  if (items.length === 0) return null
+  return {
+    status: 200,
+    body: { items, query: artist },
+    cacheControl: "public, max-age=1800",
+  }
 }

@@ -154,6 +154,10 @@ interface VaultState {
    */
   discoverOpen: boolean
   /**
+   * Playlist open on the library. Transient — a reload returns to the full library.
+   */
+  readingPlaylistId: string | null
+  /**
    * Vault-search query the user asked to look up on YouTube.
    * Transient — not persisted. Cleared when filters reset.
    */
@@ -266,12 +270,14 @@ interface VaultState {
   setShowAddForm: (open: boolean) => void
   setSimilarTo: (id: string | null) => void
   setDiscoverOpen: (open: boolean) => void
+  setReadingPlaylistId: (id: string | null) => void
   /** Search YouTube for `query`, or the current vault search if omitted. Opens Discover. */
   requestYoutubeSearch: (query?: string, opts?: { playBestOf?: boolean }) => void
   clearYoutubeSearch: () => void
   /**
    * Add YouTube discoveries to the library, save them as a named playlist
    * (replacing one with the same name), and start playing that set.
+   * Opens the set and leaves search, so the page is the songs that are playing.
    */
   playArtistBestOf: (
     name: string,
@@ -354,6 +360,7 @@ export const useVaultStore = create<VaultState>()(
       setMode: false,
       similarToId: null,
       discoverOpen: false,
+      readingPlaylistId: null,
       youtubeSearchQuery: null,
       youtubeSearchSeq: 0,
       youtubePlayBestOf: false,
@@ -982,7 +989,11 @@ export const useVaultStore = create<VaultState>()(
           isPlaying: true,
           selectedId: first,
           queue: rest,
+          readingPlaylistId: playlist.id,
+          discoverOpen: false,
+          youtubeSearchQuery: null,
           youtubePlayBestOf: false,
+          filters: { ...s.filters, query: "" },
         })
         return playlist
       },
@@ -1259,6 +1270,8 @@ export const useVaultStore = create<VaultState>()(
 
       setDiscoverOpen: (open) => set({ discoverOpen: open }),
 
+      setReadingPlaylistId: (id) => set({ readingPlaylistId: id }),
+
       requestYoutubeSearch: (query, opts) => {
         const q = (query ?? get().filters.query).trim()
         if (!q) return
@@ -1355,6 +1368,7 @@ export const useVaultStore = create<VaultState>()(
           guestSetName: null,
           previewTrack: null,
           discoverOpen: false,
+          readingPlaylistId: null,
           youtubePlayBestOf: false,
           publishedSeeds: null,
           publishedPlaylists: null,
