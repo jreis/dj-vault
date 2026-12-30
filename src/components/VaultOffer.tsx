@@ -147,7 +147,7 @@ export function VaultOffer() {
   return (
     <section
       aria-label="You might not know"
-      className="mb-4 overflow-hidden rounded-xl border border-vault-border bg-vault-surface"
+      className="overflow-hidden rounded-xl border border-vault-border bg-vault-surface"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 sm:px-4">
         <div className="min-w-0">

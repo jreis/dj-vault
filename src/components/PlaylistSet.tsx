@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useCssHeight } from "../hooks/useCssHeight"
 import { SEED_TRACKS } from "../data/seedTracks"
 import { visibleSetSongs } from "../lib/filterTracks"
 import { moveIdByOne, reorderIds } from "../lib/trackOrder"
@@ -39,6 +40,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [tab, setTab] = useState<"set" | "gaps">("set")
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
+  const headRef = useCssHeight("--vault-playlist-head-height")
   const gapShelf = playlistGapShelf(playlist.id)
 
   useEffect(() => {
@@ -138,7 +140,8 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
 
   return (
     <article aria-label={playlist.name}>
-      <header className="mb-4">
+      <div ref={headRef} className="vault-playlist-pin">
+      <header>
         {renaming && !playlist.curated ? (
           <input
             value={nameDraft}
@@ -264,7 +267,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
         <div
           role="tablist"
           aria-label={`${playlist.name} songs`}
-          className="mb-3 flex gap-1.5"
+          className="mt-4 flex gap-1.5"
         >
           <SetTab selected={tab === "set"} onClick={() => setTab("set")}>
             This set
@@ -274,6 +277,7 @@ export function PlaylistSet({ playlist }: { playlist: Playlist }) {
           </SetTab>
         </div>
       )}
+      </div>
       {gapShelf && tab === "gaps" ? (
         <PlaylistGaps shelfId={gapShelf} />
       ) : (

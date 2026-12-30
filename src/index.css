@@ -164,6 +164,83 @@ html[data-artist-theme][data-listening="true"] body::after {
   z-index: 1;
 }
 
+:root {
+  --vault-header-height: 4rem;
+  --vault-offer-height: 0px;
+  --vault-masthead-height: 0px;
+  --vault-playlist-head-height: 0px;
+}
+
+/* Library chrome sticks under the header while the song list scrolls.
+   Below lg the offer stays in normal flow (above the player) so a stuck
+   card does not cover the deck. The search still sticks with the songs. */
+.vault-masthead {
+  position: sticky;
+  z-index: 30;
+  top: var(--vault-header-height, 4rem);
+  background: var(--color-vault-bg);
+  padding-bottom: 0.75rem;
+  box-shadow: 0 1px 0 var(--color-vault-border);
+}
+
+.vault-playlist-pin {
+  position: sticky;
+  z-index: 20;
+  top: calc(
+    var(--vault-header-height, 4rem) + var(--vault-masthead-height, 0px)
+  );
+  background: var(--color-vault-bg);
+  padding-bottom: 0.75rem;
+}
+
+[data-track-id] {
+  scroll-margin-top: calc(
+    var(--vault-header-height, 4rem) + var(--vault-masthead-height, 0px) +
+      var(--vault-playlist-head-height, 0px) + 0.5rem
+  );
+  scroll-margin-bottom: 0.75rem;
+}
+
+.vault-offer-pin:empty {
+  display: none;
+  padding-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  .vault-offer-pin {
+    position: sticky;
+    z-index: 30;
+    top: var(--vault-header-height, 4rem);
+    padding-bottom: 1rem;
+    background: var(--color-vault-bg);
+  }
+
+  .vault-masthead {
+    top: calc(
+      var(--vault-header-height, 4rem) + var(--vault-offer-height, 0px)
+    );
+  }
+
+  .vault-player-pin {
+    top: var(--vault-header-height, 4rem);
+  }
+
+  .vault-playlist-pin {
+    top: calc(
+      var(--vault-header-height, 4rem) + var(--vault-offer-height, 0px) +
+        var(--vault-masthead-height, 0px)
+    );
+  }
+
+  [data-track-id] {
+    scroll-margin-top: calc(
+      var(--vault-header-height, 4rem) + var(--vault-offer-height, 0px) +
+        var(--vault-masthead-height, 0px) +
+        var(--vault-playlist-head-height, 0px) + 0.5rem
+    );
+  }
+}
+
 .song-title {
   font-family: var(--font-serif);
   font-weight: 400;

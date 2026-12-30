@@ -1,5 +1,6 @@
 import { resolveArtistExperience } from "../lib/artistExperience"
 import { hasActiveFilters } from "../lib/filterTracks"
+import { useCssHeight } from "../hooks/useCssHeight"
 import { useVaultStore } from "../store/useVaultStore"
 import { VaultMenu } from "./VaultMenu"
 
@@ -30,6 +31,7 @@ export function Header({
   const queue = useVaultStore((s) => s.queue)
   const searchQuery = useVaultStore((s) => s.filters.query)
   const experience = resolveArtistExperience(searchQuery)
+  const headerRef = useCssHeight("--vault-header-height")
 
   const canOpenSet =
     Boolean(nowPlayingId) || queue.length > 0
@@ -47,7 +49,10 @@ export function Header({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-vault-border bg-vault-surface/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 border-b border-vault-border bg-vault-surface/90 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
         <button
           type="button"

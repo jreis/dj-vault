@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCssHeight } from "./hooks/useCssHeight"
 import { Header } from "./components/Header"
 import { FilterBar } from "./components/FilterBar"
 import { ArtistExperiencePanel } from "./components/ArtistExperience"
@@ -194,6 +195,8 @@ export default function App() {
   }, [hydrated, visibleIds])
 
   const mobileBarVisible = useMobileBarVisible()
+  const offerRef = useCssHeight("--vault-offer-height")
+  const mastheadRef = useCssHeight("--vault-masthead-height")
 
   useKeyboardNav(visibleIds, {
     onOpenShortcuts: openShortcuts,
@@ -236,21 +239,16 @@ export default function App() {
 
         {!discoverOpen && <SimilarTracks />}
 
-        {!discoverOpen &&
-          !artistExperience &&
-          !reading &&
-          !hasActiveFilters(filters) && <VaultOffer />}
-
-        {/* Player first on mobile so thumbs can start a set quickly.
-            Discover is the screen they opened, so it leads on a phone. */}
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+        {/* Player first on a phone so a set can start without scrolling
+            past the offer. Discover is the screen they opened, so it leads.
+            On a wide screen the offer sits in the library column and sticks
+            with the search, beside the player, while the songs scroll. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
           <section
             aria-label="Player and queue"
-            className={`${
-              discoverOpen ? "order-2" : "order-1"
-            } min-w-0 space-y-3 lg:order-2 lg:self-start ${
+            className={`order-2 min-w-0 space-y-3 lg:col-start-2 lg:row-start-1 lg:self-start ${
               // Sticky traps Set Mode's fixed layer under the header.
-              setMode ? "" : "lg:sticky lg:top-20"
+              setMode ? "" : "vault-player-pin lg:sticky"
             }`}
           >
             <Player />
@@ -265,27 +263,36 @@ export default function App() {
                   : "Track library"
             }
             className={`${
-              discoverOpen ? "order-1" : "order-2"
-            } min-w-0 lg:order-1`}
+              discoverOpen
+                ? "order-1 min-w-0 lg:col-start-1 lg:row-start-1"
+                : "contents lg:col-start-1 lg:row-start-1 lg:block lg:min-w-0"
+            }`}
           >
             {discoverOpen ? (
               <DiscoverScreen />
             ) : (
               <>
-                {!artistExperience && (
-                  <PlaylistStrip
-                    selectedId={reading?.id ?? null}
-                    onSelect={setReadingPlaylistId}
-                  />
+                {!artistExperience && !reading && !hasActiveFilters(filters) && (
+                  <div ref={offerRef} className="vault-offer-pin order-1 min-w-0">
+                    <VaultOffer />
+                  </div>
                 )}
-                <div className="mb-3">
-                  <FilterBar scope={showingSet ? readingAll : null} />
+                <div className="order-3 min-w-0 lg:order-none">
+                  <div ref={mastheadRef} className="vault-masthead">
+                    {!artistExperience && (
+                      <PlaylistStrip
+                        selectedId={reading?.id ?? null}
+                        onSelect={setReadingPlaylistId}
+                      />
+                    )}
+                    <FilterBar scope={showingSet ? readingAll : null} />
+                  </div>
+                  {reading && !artistExperience ? (
+                    <PlaylistSet playlist={reading} />
+                  ) : (
+                    <TrackTable tracks={visible} />
+                  )}
                 </div>
-                {reading && !artistExperience ? (
-                  <PlaylistSet playlist={reading} />
-                ) : (
-                  <TrackTable tracks={visible} />
-                )}
               </>
             )}
           </section>
